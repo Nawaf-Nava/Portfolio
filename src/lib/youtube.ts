@@ -101,10 +101,16 @@ type ScrapedChannelData = {
 
 async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData | null> {
   const pageUrl = channelUrl.replace(/\/$/, "") + "/videos";
-  const res = await fetch(pageUrl, {
-    headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
-    next: { revalidate: 300 },
-  });
+  let res: Response;
+  try {
+    res = await fetch(pageUrl, {
+      headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(7000),
+    });
+  } catch {
+    return null;
+  }
   if (!res.ok) return null;
 
   const html = await res.text();
@@ -175,6 +181,7 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
       const rootRes = await fetch(channelUrl, {
         headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
         next: { revalidate: 3600 },
+        signal: AbortSignal.timeout(4000),
       });
       if (rootRes.ok) {
         const rootHtml = await rootRes.text();
@@ -343,9 +350,15 @@ async function getEjptPlaylistCard(): Promise<VideoItem | null> {
 // Fallback if the channel page scrape ever fails: the public RSS feed is
 // simpler but only exposes the 15 most recent uploads.
 async function getVideosViaRss(channelId: string): Promise<VideoItem[] | null> {
-  const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, {
-    next: { revalidate: 3600 },
-  });
+  let res: Response;
+  try {
+    res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(6000),
+    });
+  } catch {
+    return null;
+  }
   if (!res.ok) return null;
   const xml = await res.text();
 
@@ -391,22 +404,28 @@ export async function getYoutubeChannelData(): Promise<{
   if (!channelUrl) return { videos: [], avatarUrl: null, subscriberCount: "", totalViews: "", videoCount: "", comments: [] };
 
   try {
-    const scraped = await scrapeChannelPage(channelUrl);
-    const channelId = scraped?.channelId || profile.youtubeChannelId || "";
-    // Prefer videos parsed from this channel's own Videos tab. The RSS feed
-    // is only a channel-ID-scoped fallback, never the old static sample list.
-    const rssVideos = channelId ? await getVideosViaRss(channelId) : null;
-    const channelVideos = scraped?.videos.length ? scraped.videos : (rssVideos ?? []);
+    // Use the configured permanent channel ID first. It avoids depending on
+    // YouTube's handle redirect when resolving the channel's public uploads.
+    const channelId = profile.youtubeChannelId || "";
+    const canonicalChannelUrl = channelId
+      ? `https://www.youtube.com/channel/${channelId}`
+      : channelUrl;
+    const scraped = await scrapeChannelPage(canonicalChannelUrl);
+
+    // RSS is a channel-scoped fallback, and is only requested when the Videos
+    // tab could not be parsed. Do not let an RSS failure discard scraped data.
+    const channelVideos = scraped?.videos.length
+      ? scraped.videos
+      : (channelId ? (await getVideosViaRss(channelId)) ?? [] : []);
     const playlistCard = await getEjptPlaylistCard();
     const visibleVideos = playlistCard ? [...channelVideos, playlistCard] : channelVideos;
-    const comments = (await Promise.all(channelVideos.slice(0, 4).map(scrapeVideoComments))).flat().slice(0, 8);
     return {
       videos: visibleVideos,
       avatarUrl: scraped?.avatarUrl ?? null,
       subscriberCount: scraped?.subscriberCount ?? "",
       totalViews: scraped?.totalViews ?? "",
       videoCount: scraped?.videoCount ?? "",
-      comments,
+      comments: [],
     };
   } catch {
     // Do not display stale hard-coded videos if live channel retrieval fails.
