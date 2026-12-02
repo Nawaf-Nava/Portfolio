@@ -90,9 +90,13 @@ function asStr(v: Json | undefined): string {
  * with content type VIDEO is a genuine long-form upload; Shorts use a
  * different renderer entirely, so no separate Shorts filter is needed here.
  */
+export type YoutubeComment = { id: string; author: string; avatarUrl: string; text: string; likes: string; published: string; videoTitle: string; videoUrl: string };
 type ScrapedChannelData = {
   channelId: string;
   avatarUrl: string | null;
+  subscriberCount: string;
+  totalViews: string;
+  videoCount: string;
   videos: VideoItem[];
 };
 
@@ -132,6 +136,17 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
     avatarUrl ??
     html.match(/<meta property="og:image" content="([^"]+)"/)?.[1]?.replace(/&amp;/g, "&") ??
     null;
+
+  const subscriberNodes: Json[] = [];
+  findAll(data, "subscriberCountText", subscriberNodes);
+  const subscriberCount = asStr(asObj(subscriberNodes[0])?.simpleText) ||
+    (asArr(asObj(subscriberNodes[0])?.runs) ?? []).map((r) => asStr(asObj(r)?.text)).join("");
+  const viewNodes: Json[] = [];
+  findAll(data, "viewCountText", viewNodes);
+  const totalViews = asStr(asObj(viewNodes[0])?.simpleText);
+  const videoNodes: Json[] = [];
+  findAll(data, "videoCountText", videoNodes);
+  const videoCount = asStr(asObj(videoNodes[0])?.simpleText);
 
   const lockups: Json[] = [];
   findAll(data, "lockupViewModel", lockups);
@@ -177,7 +192,52 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
   }
 
   if (!channelId && !resolvedAvatarUrl && videos.length === 0) return null;
-  return { channelId, avatarUrl: resolvedAvatarUrl, videos };
+  return { channelId, avatarUrl: resolvedAvatarUrl, subscriberCount, totalViews, videoCount, videos };
+}
+
+async function scrapeVideoComments(video: VideoItem): Promise<YoutubeComment[]> {
+  if (video.playlistId) return [];
+  try {
+    const res = await fetch(video.url, {
+      headers: { "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36" },
+      next: { revalidate: 1800 },
+    });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const match = html.match(/(?:var\\s+)?ytInitialData\\s*=\\s*(\\{[\\s\\S]*?\\});/);
+    if (!match) return [];
+    let data: Json;
+    try { data = JSON.parse(match[1]) as Json; } catch { return []; }
+    const nodes: Json[] = [];
+    findAll(data, "commentRenderer", nodes);
+    const comments: YoutubeComment[] = [];
+    for (const raw of nodes) {
+      const item = asObj(raw);
+      if (!item) continue;
+      const author = asStr(asObj(item.authorText)?.simpleText) ||
+        (asArr(asObj(item.authorText)?.runs) ?? []).map((r) => asStr(asObj(r)?.text)).join("");
+      const textObj = asObj(item.contentText);
+      const text = asStr(textObj?.simpleText) ||
+        (asArr(textObj?.runs) ?? []).map((r) => asStr(asObj(r)?.text)).join("");
+      const thumbs = asArr(asObj(item.authorThumbnail)?.thumbnails) ?? [];
+      const avatarUrl = asStr(asObj(thumbs[thumbs.length - 1])?.url);
+      const published = asStr(asObj(item.publishedTimeText)?.runs && (asArr(asObj(item.publishedTimeText)?.runs) ?? [])[0] && asObj((asArr(asObj(item.publishedTimeText)?.runs) ?? [])[0])?.text) || asStr(asObj(item.publishedTimeText)?.simpleText);
+      const likeCount = asStr(asObj(item.voteCount)?.simpleText) || "0";
+      if (!text.trim()) continue;
+      comments.push({
+        id: asStr(item.commentId) || String(comments.length),
+        author: author || "YouTube user",
+        avatarUrl,
+        text: decodeEntities(text),
+        likes: likeCount,
+        published,
+        videoTitle: video.title,
+        videoUrl: video.url,
+      });
+      if (comments.length >= 3) break;
+    }
+    return comments;
+  } catch { return []; }
 }
 
 // Fetches the eJPT playlist's RSS feed and builds a single card that embeds
@@ -255,18 +315,28 @@ async function getVideosViaRss(channelId: string): Promise<VideoItem[] | null> {
 export async function getYoutubeChannelData(): Promise<{
   videos: VideoItem[];
   avatarUrl: string | null;
+  subscriberCount: string;
+  totalViews: string;
+  videoCount: string;
+  comments: YoutubeComment[];
 }> {
   const channelUrl = socials.find((item) => item.name === "YouTube")?.url;
   const fallbackVideos = videosFallback.filter((video) => !video.id.startsWith("pending-"));
-  if (!channelUrl) return { videos: fallbackVideos, avatarUrl: null };
+  if (!channelUrl) return { videos: fallbackVideos, avatarUrl: null, subscriberCount: "", totalViews: "", videoCount: "", comments: [] };
 
   try {
     const scraped = await scrapeChannelPage(channelUrl);
     if (scraped?.videos.length) {
       const playlistCard = await getEjptPlaylistCard();
+      const visibleVideos = playlistCard ? [...scraped.videos, playlistCard] : scraped.videos;
+      const comments = (await Promise.all(scraped.videos.slice(0, 4).map(scrapeVideoComments))).flat().slice(0, 8);
       return {
-        videos: playlistCard ? [...scraped.videos, playlistCard] : scraped.videos,
+        videos: visibleVideos,
         avatarUrl: scraped.avatarUrl,
+        subscriberCount: scraped.subscriberCount,
+        totalViews: scraped.totalViews,
+        videoCount: scraped.videoCount,
+        comments,
       };
     }
 
@@ -275,9 +345,13 @@ export async function getYoutubeChannelData(): Promise<{
     return {
       videos: rssVideos?.length ? rssVideos : fallbackVideos,
       avatarUrl: scraped?.avatarUrl ?? null,
+      subscriberCount: scraped?.subscriberCount ?? "",
+      totalViews: scraped?.totalViews ?? "",
+      videoCount: scraped?.videoCount ?? "",
+      comments: [],
     };
   } catch {
-    return { videos: fallbackVideos, avatarUrl: null };
+    return { videos: fallbackVideos, avatarUrl: null, subscriberCount: "", totalViews: "", videoCount: "", comments: [] };
   }
 }
 
