@@ -123,19 +123,36 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
     }
   }
 
-  const metadataNodes: Json[] = [];
-  findAll(data, "channelMetadataRenderer", metadataNodes);
+  // Read the avatar from the channel header only. YouTube has several
+  // header layouts, so support both the legacy and current page structures.
   const headerNodes: Json[] = [];
-  if (metadataNodes.length === 0) findAll(data, "c4TabbedHeaderRenderer", headerNodes);
-  const channelMetadata = asObj(metadataNodes[0] ?? headerNodes[0]);
-  const avatar = asObj(channelMetadata?.avatar);
-  const avatarThumbs = asArr(avatar?.thumbnails) ?? [];
-  const avatarUrl =
-    asStr(asObj(avatarThumbs[avatarThumbs.length - 1])?.url).replace(/\\u0026/g, "&") || null;
-  const resolvedAvatarUrl =
-    avatarUrl ??
-    html.match(/<meta property="og:image" content="([^"]+)"/)?.[1]?.replace(/&amp;/g, "&") ??
-    null;
+  for (const key of ["channelMetadataRenderer", "c4TabbedHeaderRenderer", "pageHeaderViewModel"]) {
+    findAll(data, key, headerNodes);
+  }
+  let resolvedAvatarUrl: string | null = null;
+  for (const rawHeader of headerNodes) {
+    const header = asObj(rawHeader);
+    if (!header) continue;
+    const avatarCandidates: Json[] = [];
+    findAll(header, "avatar", avatarCandidates);
+    findAll(header, "image", avatarCandidates);
+    for (const candidate of avatarCandidates) {
+      const obj = asObj(candidate);
+      const thumbs = asArr(obj?.thumbnails) ?? asArr(obj?.sources) ?? [];
+      const candidateUrl = asStr(asObj(thumbs[thumbs.length - 1])?.url);
+      if (candidateUrl.startsWith("https://")) {
+        resolvedAvatarUrl = candidateUrl.replace(/\\u0026/g, "&");
+        break;
+      }
+    }
+    if (resolvedAvatarUrl) break;
+  }
+  if (!resolvedAvatarUrl) {
+    resolvedAvatarUrl =
+      html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1]?.replace(/&amp;/g, "&") ??
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)?.[1]?.replace(/&amp;/g, "&") ??
+      null;
+  }
 
   const subscriberNodes: Json[] = [];
   findAll(data, "subscriberCountText", subscriberNodes);
@@ -148,8 +165,14 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
   findAll(data, "videoCountText", videoNodes);
   const videoCount = asStr(asObj(videoNodes[0])?.simpleText);
 
+  // Do not collect every lockup on the page: YouTube embeds recommendations
+  // and other shelves in the same initial data. The channel uploads RSS feed
+  // is used below as the authoritative allow-list for video IDs.
   const lockups: Json[] = [];
-  findAll(data, "lockupViewModel", lockups);
+  const tabs: Json[] = [];
+  findAll(data, "tabRenderer", tabs);
+  const videosTab = tabs.find((raw) => asObj(raw)?.selected === true);
+  if (videosTab) findAll(videosTab, "lockupViewModel", lockups);
   const seen = new Set<string>();
   const videos: VideoItem[] = [];
 
@@ -168,7 +191,7 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
       asObj(asObj(metadataVm?.metadata)?.contentMetadataViewModel)?.metadataRows
     );
     const parts = asArr(asObj(rows?.[0])?.metadataParts) ?? [];
-    const views = asStr(asObj(asObj(parts[0])?.text)?.content).replace(/\s*views?$/i, "");
+    const views = asStr(asObj(asObj(parts[0])?.text)?.content).replace(/\\s*views?$/i, "");
     const date = asStr(asObj(asObj(parts[1])?.text)?.content);
 
     const thumbOverlays =
@@ -191,7 +214,7 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
     });
   }
 
-  if (!channelId && !resolvedAvatarUrl && videos.length === 0) return null;
+  if (!channelId && !resolvedAvatarUrl) return null;
   return { channelId, avatarUrl: resolvedAvatarUrl, subscriberCount, totalViews, videoCount, videos };
 }
 
@@ -327,29 +350,23 @@ export async function getYoutubeChannelData(): Promise<{
 
   try {
     const scraped = await scrapeChannelPage(channelUrl);
-    if (scraped?.videos.length) {
-      const playlistCard = await getEjptPlaylistCard();
-      const visibleVideos = playlistCard ? [...scraped.videos, playlistCard] : scraped.videos;
-      const comments = (await Promise.all(scraped.videos.slice(0, 4).map(scrapeVideoComments))).flat().slice(0, 8);
-      return {
-        videos: visibleVideos,
-        avatarUrl: scraped.avatarUrl,
-        subscriberCount: scraped.subscriberCount,
-        totalViews: scraped.totalViews,
-        videoCount: scraped.videoCount,
-        comments,
-      };
-    }
-
-    const channelId = profile.youtubeChannelId || scraped?.channelId || "";
+    const channelId = scraped?.channelId || profile.youtubeChannelId || "";
+    // RSS is scoped to this exact channel ID, so recommendations and videos
+    // from other channels can never enter the gallery.
     const rssVideos = channelId ? await getVideosViaRss(channelId) : null;
+    const channelVideos = rssVideos?.length ? rssVideos : fallbackVideos;
+    const playlistCard = await getEjptPlaylistCard();
+    const visibleVideos = playlistCard
+      ? [...channelVideos, playlistCard]
+      : channelVideos;
+    const comments = (await Promise.all(channelVideos.slice(0, 4).map(scrapeVideoComments))).flat().slice(0, 8);
     return {
-      videos: rssVideos?.length ? rssVideos : fallbackVideos,
+      videos: visibleVideos,
       avatarUrl: scraped?.avatarUrl ?? null,
       subscriberCount: scraped?.subscriberCount ?? "",
       totalViews: scraped?.totalViews ?? "",
       videoCount: scraped?.videoCount ?? "",
-      comments: [],
+      comments,
     };
   } catch {
     return { videos: fallbackVideos, avatarUrl: null, subscriberCount: "", totalViews: "", videoCount: "", comments: [] };
