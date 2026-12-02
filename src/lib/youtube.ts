@@ -115,7 +115,7 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
 
   const html = await res.text();
   const htmlForParsing = html
-          .replace(/\\\//g, "/")
+    .replace(/\\\//g, "/")
     .replace(/\\u0026/g, "&")
     .replace(/&amp;/g, "&");
   const channelId =
@@ -187,7 +187,7 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
       });
       if (rootRes.ok) {
         const rootHtml = (await rootRes.text())
-          .replace(/\\//g, "/")
+          .replace(/\\\//g, "/")
           .replace(/\u0026/g, "&")
           .replace(/&amp;/g, "&");
         const rootDataMatch = rootHtml.match(/(?:var\s+)?ytInitialData\s*=\s*(\{[\s\S]*?\});/);
