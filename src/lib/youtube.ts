@@ -425,10 +425,13 @@ export async function getYoutubeChannelData(): Promise<{
   if (!channelUrl) return { videos: [], avatarUrl: null, subscriberCount: "", totalViews: "", videoCount: "", comments: [] };
 
   try {
-    // Keep using the public handle URL for the channel page. YouTube serves
-    // the channel header/avatar more reliably there than on /channel/ID/videos.
-    const scraped = await scrapeChannelPage(channelUrl);
-    const channelId = scraped?.channelId || profile.youtubeChannelId || "";
+    // Use the configured permanent channel ID for stable channel metadata
+    // and avatar extraction, matching the previously working channel lookup.
+    const channelId = profile.youtubeChannelId || "";
+    const canonicalChannelUrl = channelId
+      ? `https://www.youtube.com/channel/${channelId}`
+      : channelUrl;
+    const scraped = await scrapeChannelPage(canonicalChannelUrl);
 
     // Use the channel's own uploads only; RSS is a fallback when scraping fails.
     const channelVideos = scraped?.videos.length
