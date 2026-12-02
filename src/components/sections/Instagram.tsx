@@ -9,6 +9,7 @@ import {
   Terminal,
 } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
+import Marquee from "@/components/ui/Marquee";
 
 const INSTAGRAM_PROFILE = "https://www.instagram.com/nawaf_navaa/";
 
@@ -80,14 +81,23 @@ export default function Instagram() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Visit Nawaf Instagram profile"
-            className="inline-flex items-center gap-2 self-start md:mb-4 rounded-full border border-neon-red/40 px-4 py-2 text-xs font-hack tracking-wider text-white/80 transition-all hover:border-neon-red hover:text-white hover:shadow-[0_0_18px_rgba(255,0,60,0.2)]"
+            className="inline-flex items-center gap-3 self-start md:mb-4 rounded-full border border-neon-red/35 bg-black/30 px-3 py-2 text-xs font-hack tracking-wider text-white/80 transition-all hover:border-neon-red hover:text-white hover:shadow-[0_0_18px_rgba(255,0,60,0.2)]"
           >
+            <img
+              src="https://unavatar.io/instagram/nawaf_navaa"
+              alt="Nawaf Instagram profile picture"
+              width="44"
+              height="44"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="h-11 w-11 rounded-full border-2 border-neon-red object-cover shadow-[0_0_12px_rgba(255,0,60,0.35)]"
+            />
             <span>@nawaf_navaa</span>
             <ArrowUpRight size={15} />
           </a>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4">
+        <Marquee speed={34} edgeColor="#0a0d10">
           {COVERS.map((cover) => {
             const CoverIcon = cover.icon;
             const isRed = cover.accent === "red";
@@ -99,7 +109,7 @@ export default function Instagram() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Open Nawaf Instagram profile from cover ${cover.number}`}
-                className={`group relative isolate aspect-[3/4] overflow-hidden rounded-xl border bg-[#080b10] transition-all duration-300 hover:-translate-y-1 ${
+                className={`group relative isolate aspect-[3/4] w-[230px] sm:w-[250px] shrink-0 overflow-hidden rounded-xl border bg-[#080b10] transition-all duration-300 hover:-translate-y-1 ${
                   isRed
                     ? "border-neon-red/25 hover:border-neon-red/80 hover:shadow-[0_12px_34px_rgba(255,0,60,0.2)]"
                     : "border-neon-cyan/25 hover:border-neon-cyan/80 hover:shadow-[0_12px_34px_rgba(0,229,255,0.18)]"
@@ -175,7 +185,7 @@ export default function Instagram() {
               </a>
             );
           })}
-        </div>
+        </Marquee>
 
         <div className="mt-8 flex justify-center">
           <a
