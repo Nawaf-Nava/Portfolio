@@ -148,7 +148,9 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
     if (resolvedAvatarUrl) break;
   }
   if (!resolvedAvatarUrl) {
+    const channelImage = html.match(/https?:\\/\\/(?:yt3\\.ggpht\\.com|yt3\\.googleusercontent\\.com)\\/[^"'\\s<]+/i)?.[0];
     resolvedAvatarUrl =
+      channelImage?.replace(/\\u0026/g, "&").replace(/&amp;/g, "&") ??
       html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1]?.replace(/&amp;/g, "&") ??
       html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)?.[1]?.replace(/&amp;/g, "&") ??
       null;
