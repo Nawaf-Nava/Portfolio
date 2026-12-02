@@ -204,7 +204,7 @@ async function scrapeVideoComments(video: VideoItem): Promise<YoutubeComment[]> 
     });
     if (!res.ok) return [];
     const html = await res.text();
-    const match = html.match(/(?:var\\s+)?ytInitialData\\s*=\\s*(\\{[\\s\\S]*?\\});/);
+    const match = html.match(/(?:var\s+)?ytInitialData\s*=\s*(\{[\s\S]*?\});/);
     if (!match) return [];
     let data: Json;
     try { data = JSON.parse(match[1]) as Json; } catch { return []; }
@@ -221,7 +221,7 @@ async function scrapeVideoComments(video: VideoItem): Promise<YoutubeComment[]> 
         (asArr(textObj?.runs) ?? []).map((r) => asStr(asObj(r)?.text)).join("");
       const thumbs = asArr(asObj(item.authorThumbnail)?.thumbnails) ?? [];
       const avatarUrl = asStr(asObj(thumbs[thumbs.length - 1])?.url);
-      const published = asStr(asObj(item.publishedTimeText)?.runs && (asArr(asObj(item.publishedTimeText)?.runs) ?? [])[0] && asObj((asArr(asObj(item.publishedTimeText)?.runs) ?? [])[0])?.text) || asStr(asObj(item.publishedTimeText)?.simpleText);
+      const publishedObj = asObj(item.publishedTimeText);\n      const published = asStr(publishedObj?.simpleText) || (asArr(publishedObj?.runs) ?? []).map((r) => asStr(asObj(r)?.text)).join("");
       const likeCount = asStr(asObj(item.voteCount)?.simpleText) || "0";
       if (!text.trim()) continue;
       comments.push({
