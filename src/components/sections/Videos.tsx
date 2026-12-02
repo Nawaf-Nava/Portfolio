@@ -16,14 +16,14 @@ export default async function Videos() {
   return (
     <section id="videos" className="relative py-24 px-5 md:px-8 bg-transparent">
       <div className="mx-auto max-w-7xl">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
+        <div className="mb-10">
           <SectionHeading eyebrow="From The Channel" title="YouTube Videos" accent="red" />
           <a
             href={channel}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Visit Nawaf YouTube channel"
-            className="inline-flex items-center gap-2 self-start md:mb-4 rounded-full transition-transform hover:scale-105"
+            className="inline-flex items-center gap-2 -mt-5 rounded-full transition-transform hover:scale-105"
           >
             {avatarUrl ? (
               <Image
