@@ -101,6 +101,7 @@ type ScrapedChannelData = {
 
 async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData | null> {
   const pageUrl = channelUrl.replace(/\/$/, "") + "/videos";
+  let avatarStage = "videos-request";
   let res: Response;
   try {
     res = await fetch(pageUrl, {
@@ -108,12 +109,24 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
       next: { revalidate: 300 },
       signal: AbortSignal.timeout(7000),
     });
-  } catch {
+  } catch (error) {
+    console.error("[youtube-avatar] videos-request-error", {
+      name: error instanceof Error ? error.name : "UnknownError",
+      message: error instanceof Error ? error.message : String(error),
+    });
     return null;
   }
-  if (!res.ok) return null;
+  if (!res.ok) {
+    console.error("[youtube-avatar] videos-http-error", { status: res.status });
+    return null;
+  }
 
   const html = await res.text();
+  console.info("[youtube-avatar] videos-response", {
+    status: res.status,
+    contentType: res.headers.get("content-type"),
+    htmlLength: html.length,
+  });
   const htmlForParsing = html
     .replace(/\\\//g, "/")
     .replace(/\\u0026/g, "&")
@@ -126,13 +139,24 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
     "";
   const match = html.match(/(?:var\s+)?ytInitialData\s*=\s*(\{[\s\S]*?\});/);
   let data: Json = {};
+  let initialDataParsed = false;
   if (match) {
     try {
       data = JSON.parse(match[1]) as Json;
-    } catch {
-      data = {};
+      initialDataParsed = true;
+    } catch (error) {
+      console.error("[youtube-avatar] videos-json-parse-error", {
+        name: error instanceof Error ? error.name : "UnknownError",
+        message: error instanceof Error ? error.message : String(error),
+        capturedLength: match[1].length,
+      });
     }
   }
+  console.info("[youtube-avatar] videos-initial-data", {
+    found: Boolean(match),
+    parsed: initialDataParsed,
+    channelIdFound: Boolean(channelId),
+  });
 
   // Use the original channel metadata avatar extraction first.
   const metadataNodes: Json[] = [];
@@ -144,6 +168,7 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
   const avatarThumbs = asArr(avatar?.thumbnails) ?? [];
   let resolvedAvatarUrl: string | null =
     asStr(asObj(avatarThumbs[avatarThumbs.length - 1])?.url).replace(/\\u0026/g, "&") || null;
+  if (resolvedAvatarUrl) avatarStage = "channelMetadataRenderer.avatar";
 
   // Fallback for YouTube's newer channel header structure.
   if (!resolvedAvatarUrl) {
@@ -161,6 +186,7 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
         const candidateUrl = asStr(asObj(thumbs[thumbs.length - 1])?.url);
         if (candidateUrl.startsWith("https://")) {
           resolvedAvatarUrl = candidateUrl.replace(/\\u0026/g, "&");
+          avatarStage = "pageHeaderViewModel";
           break;
         }
       }
@@ -174,16 +200,22 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
       htmlForParsing.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1]?.replace(/&amp;/g, "&") ??
       htmlForParsing.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)?.[1]?.replace(/&amp;/g, "&") ??
       null;
+    if (resolvedAvatarUrl) avatarStage = channelImage ? "channel-image-url-regex" : "og-image";
   }
 
   // Fetch the channel's home page separately for its real profile image.
   // The /videos page may omit channel-header metadata in YouTube's current layout.
   if (!resolvedAvatarUrl) {
     try {
+      avatarStage = "channel-home-request";
       const rootRes = await fetch(channelUrl, {
         headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
         next: { revalidate: 3600 },
         signal: AbortSignal.timeout(6000),
+      });
+      console.info("[youtube-avatar] channel-home-response", {
+        status: rootRes.status,
+        contentType: rootRes.headers.get("content-type"),
       });
       if (rootRes.ok) {
         const rootHtml = (await rootRes.text())
@@ -199,8 +231,13 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
             const rootAvatar = asObj(asObj(rootMetadata[0])?.avatar);
             const rootThumbs = asArr(rootAvatar?.thumbnails) ?? [];
             resolvedAvatarUrl = asStr(asObj(rootThumbs[rootThumbs.length - 1])?.url) || null;
-          } catch {
-            // Continue with the channel page's public image metadata.
+            if (resolvedAvatarUrl) avatarStage = "home-channelMetadataRenderer.avatar";
+          } catch (error) {
+            console.error("[youtube-avatar] home-json-parse-error", {
+              name: error instanceof Error ? error.name : "UnknownError",
+              message: error instanceof Error ? error.message : String(error),
+              capturedLength: rootDataMatch[1].length,
+            });
           }
         }
         resolvedAvatarUrl ??=
@@ -210,12 +247,23 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
           null;
         if (resolvedAvatarUrl) {
           resolvedAvatarUrl = resolvedAvatarUrl.replace(/\\u0026/g, "&").replace(/&amp;/g, "&");
+          if (avatarStage === "channel-home-request") avatarStage = "home-og-image-or-channel-image";
         }
       }
-    } catch {
-      // Keep the channel avatar optional when YouTube blocks the public page.
+    } catch (error) {
+      console.error("[youtube-avatar] channel-home-request-error", {
+        name: error instanceof Error ? error.name : "UnknownError",
+        message: error instanceof Error ? error.message : String(error),
+      });
     }
   }
+
+  console.info("[youtube-avatar] extraction-result", {
+    found: Boolean(resolvedAvatarUrl),
+    source: resolvedAvatarUrl ? avatarStage : "not-found",
+    imageHost: resolvedAvatarUrl ? (() => { try { return new URL(resolvedAvatarUrl).hostname; } catch { return "invalid-url"; } })() : null,
+    channelIdFound: Boolean(channelId),
+  });
 
   const subscriberNodes: Json[] = [];
   findAll(data, "subscriberCountText", subscriberNodes);
@@ -422,7 +470,10 @@ export async function getYoutubeChannelData(): Promise<{
   comments: YoutubeComment[];
 }> {
   const channelUrl = socials.find((item) => item.name === "YouTube")?.url;
-  if (!channelUrl) return { videos: [], avatarUrl: null, subscriberCount: "", totalViews: "", videoCount: "", comments: [] };
+  if (!channelUrl) {
+    console.error("[youtube-avatar] channel-url-missing");
+    return { videos: [], avatarUrl: null, subscriberCount: "", totalViews: "", videoCount: "", comments: [] };
+  }
 
   try {
     // Use the configured permanent channel ID for stable channel metadata
@@ -432,6 +483,11 @@ export async function getYoutubeChannelData(): Promise<{
       ? `https://www.youtube.com/channel/${channelId}`
       : channelUrl;
     const scraped = await scrapeChannelPage(canonicalChannelUrl);
+    console.info("[youtube-avatar] scrape-summary", {
+      scrapeSucceeded: Boolean(scraped),
+      avatarFound: Boolean(scraped?.avatarUrl),
+      scrapedVideoCount: scraped?.videos.length ?? 0,
+    });
 
     // Use the channel's own uploads only; RSS is a fallback when scraping fails.
     const channelVideos = scraped?.videos.length
@@ -450,7 +506,11 @@ export async function getYoutubeChannelData(): Promise<{
       videoCount: scraped?.videoCount ?? "",
       comments: [],
     };
-  } catch {
+  } catch (error) {
+    console.error("[youtube-avatar] channel-data-error", {
+      name: error instanceof Error ? error.name : "UnknownError",
+      message: error instanceof Error ? error.message : String(error),
+    });
     // Do not display stale hard-coded videos if live channel retrieval fails.
     return { videos: [], avatarUrl: null, subscriberCount: "", totalViews: "", videoCount: "", comments: [] };
   }
