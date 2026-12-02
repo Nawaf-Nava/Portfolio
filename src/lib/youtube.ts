@@ -404,21 +404,20 @@ export async function getYoutubeChannelData(): Promise<{
   if (!channelUrl) return { videos: [], avatarUrl: null, subscriberCount: "", totalViews: "", videoCount: "", comments: [] };
 
   try {
-    // Use the configured permanent channel ID first. It avoids depending on
-    // YouTube's handle redirect when resolving the channel's public uploads.
-    const channelId = profile.youtubeChannelId || "";
-    const canonicalChannelUrl = channelId
-      ? `https://www.youtube.com/channel/${channelId}`
-      : channelUrl;
-    const scraped = await scrapeChannelPage(canonicalChannelUrl);
+    // Keep using the public handle URL for the channel page. YouTube serves
+    // the channel header/avatar more reliably there than on /channel/ID/videos.
+    const scraped = await scrapeChannelPage(channelUrl);
+    const channelId = scraped?.channelId || profile.youtubeChannelId || "";
 
-    // RSS is a channel-scoped fallback, and is only requested when the Videos
-    // tab could not be parsed. Do not let an RSS failure discard scraped data.
+    // Use the channel's own uploads only; RSS is a fallback when scraping fails.
     const channelVideos = scraped?.videos.length
       ? scraped.videos
       : (channelId ? (await getVideosViaRss(channelId)) ?? [] : []);
     const playlistCard = await getEjptPlaylistCard();
-    const visibleVideos = playlistCard ? [...channelVideos, playlistCard] : channelVideos;
+    // The playlist card must not duplicate an upload already present in the feed.
+    const visibleVideos = playlistCard && !channelVideos.some((video) => video.id === playlistCard.id)
+      ? [...channelVideos, playlistCard]
+      : channelVideos;
     return {
       videos: visibleVideos,
       avatarUrl: scraped?.avatarUrl ?? null,
