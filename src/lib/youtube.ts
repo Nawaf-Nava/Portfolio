@@ -156,6 +156,25 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
       null;
   }
 
+  if (!resolvedAvatarUrl) {
+    try {
+      const rootRes = await fetch(channelUrl, {
+        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
+        next: { revalidate: 3600 },
+      });
+      if (rootRes.ok) {
+        const rootHtml = await rootRes.text();
+        resolvedAvatarUrl =
+          rootHtml.match(/https?:\\/\\/(?:yt3\\.ggpht\\.com|yt3\\.googleusercontent\\.com)\\/[^"'\\s<]+/i)?.[0] ??
+          rootHtml.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] ??
+          null;
+        if (resolvedAvatarUrl) resolvedAvatarUrl = resolvedAvatarUrl.replace(/\\u0026/g, "&").replace(/&amp;/g, "&");
+      }
+    } catch {
+      // Keep the channel avatar optional when YouTube blocks the public page.
+    }
+  }
+
   const subscriberNodes: Json[] = [];
   findAll(data, "subscriberCountText", subscriberNodes);
   const subscriberCount = asStr(asObj(subscriberNodes[0])?.simpleText) ||
