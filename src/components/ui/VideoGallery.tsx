@@ -9,7 +9,7 @@ export default function VideoGallery({ videos }: { videos: VideoItem[] }) {
   const playableVideos = videos.filter((video) => !video.id.startsWith("pending-"));
 
   return (
-    <Marquee speed={45} edgeColor="#0a0d10">
+    <Marquee speed={45} edgeColor="#0a0d10" duplicate={false}>
       {playableVideos.map((video) => {
         const videoUrl = video.playlistId
           ? `https://www.youtube.com/playlist?list=${encodeURIComponent(video.playlistId)}`
