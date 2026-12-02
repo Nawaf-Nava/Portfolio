@@ -1,5 +1,4 @@
 import profile from "@/data/profile.json";
-import videosFallback from "@/data/videos.json";
 import socials from "@/data/socials.json";
 
 export type VideoItem = {
@@ -104,14 +103,20 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
   const pageUrl = channelUrl.replace(/\/$/, "") + "/videos";
   const res = await fetch(pageUrl, {
     headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
-    next: { revalidate: 3600 },
+    next: { revalidate: 300 },
   });
   if (!res.ok) return null;
 
   const html = await res.text();
+  const htmlForParsing = html
+    .replace(/\\\//g, "/")
+    .replace(/\\u0026/g, "&")
+    .replace(/&amp;/g, "&");
   const channelId =
-    html.match(/"externalId":"(UC[A-Za-z0-9_-]{22})"/)?.[1] ??
-    html.match(/"channelId":"(UC[A-Za-z0-9_-]{22})"/)?.[1] ??
+    htmlForParsing.match(/<meta[^>]+itemprop=["']channelId["'][^>]+content=["'](UC[A-Za-z0-9_-]{22})["']/i)?.[1] ??
+    htmlForParsing.match(/"externalId"\s*:\s*"(UC[A-Za-z0-9_-]{22})"/)?.[1] ??
+    htmlForParsing.match(/"channelId"\s*:\s*"(UC[A-Za-z0-9_-]{22})"/)?.[1] ??
+    htmlForParsing.match(/"browseId"\s*:\s*"(UC[A-Za-z0-9_-]{22})"/)?.[1] ??
     "";
   const match = html.match(/(?:var\s+)?ytInitialData\s*=\s*(\{[\s\S]*?\});/);
   let data: Json = {};
@@ -202,7 +207,15 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
   const tabs: Json[] = [];
   findAll(data, "tabRenderer", tabs);
   const videosTab = tabs.find((raw) => asObj(raw)?.selected === true);
+  const videosTabFallback = tabs.find((raw) => {
+    const tab = asObj(raw);
+    const title = asObj(tab?.title);
+    const label = asStr(title?.simpleText) ||
+      (asArr(title?.runs) ?? []).map((part) => asStr(asObj(part)?.text)).join("");
+    return /^(videos|uploads)$/i.test(label.trim());
+  });
   if (videosTab) findAll(videosTab, "lockupViewModel", lockups);
+  else if (videosTabFallback) findAll(videosTabFallback, "lockupViewModel", lockups);
   const seen = new Set<string>();
   const videos: VideoItem[] = [];
 
@@ -244,7 +257,7 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
     });
   }
 
-  if (!channelId && !resolvedAvatarUrl) return null;
+  if (!channelId && !resolvedAvatarUrl && videos.length === 0) return null;
   return { channelId, avatarUrl: resolvedAvatarUrl, subscriberCount, totalViews, videoCount, videos };
 }
 
@@ -375,20 +388,17 @@ export async function getYoutubeChannelData(): Promise<{
   comments: YoutubeComment[];
 }> {
   const channelUrl = socials.find((item) => item.name === "YouTube")?.url;
-  const fallbackVideos = videosFallback.filter((video) => !video.id.startsWith("pending-"));
-  if (!channelUrl) return { videos: fallbackVideos, avatarUrl: null, subscriberCount: "", totalViews: "", videoCount: "", comments: [] };
+  if (!channelUrl) return { videos: [], avatarUrl: null, subscriberCount: "", totalViews: "", videoCount: "", comments: [] };
 
   try {
     const scraped = await scrapeChannelPage(channelUrl);
     const channelId = scraped?.channelId || profile.youtubeChannelId || "";
-    // RSS is scoped to this exact channel ID, so recommendations and videos
-    // from other channels can never enter the gallery.
+    // Prefer videos parsed from this channel's own Videos tab. The RSS feed
+    // is only a channel-ID-scoped fallback, never the old static sample list.
     const rssVideos = channelId ? await getVideosViaRss(channelId) : null;
-    const channelVideos = rssVideos?.length ? rssVideos : fallbackVideos;
+    const channelVideos = scraped?.videos.length ? scraped.videos : (rssVideos ?? []);
     const playlistCard = await getEjptPlaylistCard();
-    const visibleVideos = playlistCard
-      ? [...channelVideos, playlistCard]
-      : channelVideos;
+    const visibleVideos = playlistCard ? [...channelVideos, playlistCard] : channelVideos;
     const comments = (await Promise.all(channelVideos.slice(0, 4).map(scrapeVideoComments))).flat().slice(0, 8);
     return {
       videos: visibleVideos,
@@ -399,7 +409,8 @@ export async function getYoutubeChannelData(): Promise<{
       comments,
     };
   } catch {
-    return { videos: fallbackVideos, avatarUrl: null, subscriberCount: "", totalViews: "", videoCount: "", comments: [] };
+    // Do not display stale hard-coded videos if live channel retrieval fails.
+    return { videos: [], avatarUrl: null, subscriberCount: "", totalViews: "", videoCount: "", comments: [] };
   }
 }
 
