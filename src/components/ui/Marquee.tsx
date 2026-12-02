@@ -8,14 +8,15 @@ type Props = {
   speed?: number;
   reverse?: boolean;
   edgeColor?: string;
+  duplicate?: boolean;
 };
 
-export default function Marquee({ children, speed = 40, reverse = false, edgeColor = "#0a0a0a" }: Props) {
+export default function Marquee({ children, speed = 40, reverse = false, edgeColor = "#0a0a0a", duplicate = true }: Props) {
   const [paused, setPaused] = useState(false);
 
   return (
     <div
-      className="relative overflow-hidden"
+      className={`relative ${duplicate ? "overflow-hidden" : "overflow-x-auto"}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -30,13 +31,13 @@ export default function Marquee({ children, speed = 40, reverse = false, edgeCol
       <div
         className={`flex w-max gap-6 ${paused ? "animate-marquee-paused" : ""}`}
         style={{
-          animation: `marquee-left ${speed}s linear infinite`,
+          animation: duplicate ? `marquee-left ${speed}s linear infinite` : "none",
           animationDirection: reverse ? "reverse" : "normal",
           animationPlayState: paused ? "paused" : "running",
         }}
       >
         {children}
-        {children}
+        {duplicate && children}
       </div>
     </div>
   );
