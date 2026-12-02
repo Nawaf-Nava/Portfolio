@@ -123,32 +123,41 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
     }
   }
 
-  // Read the avatar from the channel header only. YouTube has several
-  // header layouts, so support both the legacy and current page structures.
-  const headerNodes: Json[] = [];
-  for (const key of ["channelMetadataRenderer", "c4TabbedHeaderRenderer", "pageHeaderViewModel"]) {
-    findAll(data, key, headerNodes);
-  }
-  let resolvedAvatarUrl: string | null = null;
-  for (const rawHeader of headerNodes) {
-    const header = asObj(rawHeader);
-    if (!header) continue;
-    const avatarCandidates: Json[] = [];
-    findAll(header, "avatar", avatarCandidates);
-    findAll(header, "image", avatarCandidates);
-    for (const candidate of avatarCandidates) {
-      const obj = asObj(candidate);
-      const thumbs = asArr(obj?.thumbnails) ?? asArr(obj?.sources) ?? [];
-      const candidateUrl = asStr(asObj(thumbs[thumbs.length - 1])?.url);
-      if (candidateUrl.startsWith("https://")) {
-        resolvedAvatarUrl = candidateUrl.replace(/\\u0026/g, "&");
-        break;
+  // Use the original channel metadata avatar extraction first.
+  const metadataNodes: Json[] = [];
+  findAll(data, "channelMetadataRenderer", metadataNodes);
+  const legacyHeaderNodes: Json[] = [];
+  if (metadataNodes.length === 0) findAll(data, "c4TabbedHeaderRenderer", legacyHeaderNodes);
+  const channelMetadata = asObj(metadataNodes[0] ?? legacyHeaderNodes[0]);
+  const avatar = asObj(channelMetadata?.avatar);
+  const avatarThumbs = asArr(avatar?.thumbnails) ?? [];
+  let resolvedAvatarUrl: string | null =
+    asStr(asObj(avatarThumbs[avatarThumbs.length - 1])?.url).replace(/\\u0026/g, "&") || null;
+
+  // Fallback for YouTube's newer channel header structure.
+  if (!resolvedAvatarUrl) {
+    const headerNodes: Json[] = [];
+    findAll(data, "pageHeaderViewModel", headerNodes);
+    for (const rawHeader of headerNodes) {
+      const header = asObj(rawHeader);
+      if (!header) continue;
+      const avatarCandidates: Json[] = [];
+      findAll(header, "avatar", avatarCandidates);
+      findAll(header, "image", avatarCandidates);
+      for (const candidate of avatarCandidates) {
+        const obj = asObj(candidate);
+        const thumbs = asArr(obj?.thumbnails) ?? asArr(obj?.sources) ?? [];
+        const candidateUrl = asStr(asObj(thumbs[thumbs.length - 1])?.url);
+        if (candidateUrl.startsWith("https://")) {
+          resolvedAvatarUrl = candidateUrl.replace(/\\u0026/g, "&");
+          break;
+        }
       }
+      if (resolvedAvatarUrl) break;
     }
-    if (resolvedAvatarUrl) break;
   }
   if (!resolvedAvatarUrl) {
-    const channelImage = html.match(/https?:\/\/(?:yt3\.ggpht\.com|yt3\.googleusercontent\.com)\/[^"'\s<]+/i)?.[0];
+    const channelImage = html.match(/https?:\\/\\/(?:yt3\\.ggpht\\.com|yt3\\.googleusercontent\\.com)\\/[^"'\\s<]+/i)?.[0];
     resolvedAvatarUrl =
       channelImage?.replace(/\\u0026/g, "&").replace(/&amp;/g, "&") ??
       html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1]?.replace(/&amp;/g, "&") ??
