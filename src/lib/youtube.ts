@@ -459,6 +459,51 @@ async function getVideosViaRss(channelId: string): Promise<VideoItem[] | null> {
 }
 
 /**
+ * Gets the channel avatar from the documented Invidious Channels API.
+ * This is independent from YouTube page scraping and needs no API key.
+ */
+async function getChannelAvatarFromApi(channelId: string): Promise<string | null> {
+  const instances = [
+    "https://inv.nadeko.net",
+    "https://invidious.nerdvpn.de",
+    "https://yt.chocolatemoo53.com",
+    "https://invidious.tiekoetter.com",
+  ];
+
+  const requests = instances.map(async (instance) => {
+    const response = await fetch(
+      `${instance}/api/v1/channels/${encodeURIComponent(channelId)}`,
+      { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(6500), next: { revalidate: 3600 } }
+    );
+    if (!response.ok) throw new Error(`Channel API returned HTTP ${response.status}`);
+
+    const data = await response.json() as {
+      authorId?: string;
+      authorThumbnails?: Array<{ url?: string; width?: number }>;
+    };
+    if (data.authorId !== channelId || !Array.isArray(data.authorThumbnails)) {
+      throw new Error("Channel API returned unexpected channel data");
+    }
+
+    const thumbnails = data.authorThumbnails
+      .filter((item) => typeof item.url === "string" && /^https:\/\/(?:yt3\.googleusercontent\.com|yt3\.ggpht\.com)\//i.test(item.url))
+      .sort((a, b) => (b.width ?? 0) - (a.width ?? 0));
+    const avatarUrl = thumbnails[0]?.url;
+    if (!avatarUrl) throw new Error("Channel API did not return a valid avatar URL");
+    return avatarUrl;
+  });
+
+  try {
+    return await Promise.any(requests);
+  } catch {
+    console.error("[youtube-avatar] channel-api-unavailable", {
+      instancesTried: instances.length,
+    });
+    return null;
+  }
+}
+
+/**
  * Resolves the public channel URL, then returns the real uploads and channel avatar.
  */
 export async function getYoutubeChannelData(): Promise<{
@@ -500,7 +545,7 @@ export async function getYoutubeChannelData(): Promise<{
       : channelVideos;
     return {
       videos: visibleVideos,
-      avatarUrl: scraped?.avatarUrl ?? null,
+      avatarUrl: channelId ? await getChannelAvatarFromApi(channelId) : null,
       subscriberCount: scraped?.subscriberCount ?? "",
       totalViews: scraped?.totalViews ?? "",
       videoCount: scraped?.videoCount ?? "",
