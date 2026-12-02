@@ -165,7 +165,7 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
       if (rootRes.ok) {
         const rootHtml = await rootRes.text();
         resolvedAvatarUrl =
-          rootHtml.match(/https?:\\/\\/(?:yt3\\.ggpht\\.com|yt3\\.googleusercontent\\.com)\\/[^"'\\s<]+/i)?.[0] ??
+          rootHtml.match(/https?:\/\/(?:yt3\.ggpht\.com|yt3\.googleusercontent\.com)\/[^"'\s<]+/i)?.[0] ??
           rootHtml.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] ??
           null;
         if (resolvedAvatarUrl) resolvedAvatarUrl = resolvedAvatarUrl.replace(/\\u0026/g, "&").replace(/&amp;/g, "&");
