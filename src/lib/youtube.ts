@@ -176,20 +176,41 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
       null;
   }
 
+  // Fetch the channel's home page separately for its real profile image.
+  // The /videos page may omit channel-header metadata in YouTube's current layout.
   if (!resolvedAvatarUrl) {
     try {
       const rootRes = await fetch(channelUrl, {
         headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
         next: { revalidate: 3600 },
-        signal: AbortSignal.timeout(4000),
+        signal: AbortSignal.timeout(6000),
       });
       if (rootRes.ok) {
-        const rootHtml = await rootRes.text();
-        resolvedAvatarUrl =
-          rootHtml.match(/https?:\/\/(?:yt3\.ggpht\.com|yt3\.googleusercontent\.com)\/[^"'\s<]+/i)?.[0] ??
+        const rootHtml = (await rootRes.text())
+          .replace(/\\\//g, "/")
+          .replace(/\\u0026/g, "&")
+          .replace(/&amp;/g, "&");
+        const rootDataMatch = rootHtml.match(/(?:var\\s+)?ytInitialData\\s*=\\s*(\\{[\\s\\S]*?\\});/);
+        if (rootDataMatch) {
+          try {
+            const rootData = JSON.parse(rootDataMatch[1]) as Json;
+            const rootMetadata: Json[] = [];
+            findAll(rootData, "channelMetadataRenderer", rootMetadata);
+            const rootAvatar = asObj(asObj(rootMetadata[0])?.avatar);
+            const rootThumbs = asArr(rootAvatar?.thumbnails) ?? [];
+            resolvedAvatarUrl = asStr(asObj(rootThumbs[rootThumbs.length - 1])?.url) || null;
+          } catch {
+            // Continue with the channel page's public image metadata.
+          }
+        }
+        resolvedAvatarUrl ??=
           rootHtml.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] ??
+          rootHtml.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)?.[1] ??
+          rootHtml.match(/https?:\\/\\/(?:yt3\\.ggpht\\.com|yt3\\.googleusercontent\\.com)\\/[^"'\\s<]+/i)?.[0] ??
           null;
-        if (resolvedAvatarUrl) resolvedAvatarUrl = resolvedAvatarUrl.replace(/\\u0026/g, "&").replace(/&amp;/g, "&");
+        if (resolvedAvatarUrl) {
+          resolvedAvatarUrl = resolvedAvatarUrl.replace(/\\\\u0026/g, "&").replace(/&amp;/g, "&");
+        }
       }
     } catch {
       // Keep the channel avatar optional when YouTube blocks the public page.
