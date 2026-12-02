@@ -187,10 +187,10 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
       });
       if (rootRes.ok) {
         const rootHtml = (await rootRes.text())
-          .replace(/\\\//g, "/")
-          .replace(/\\u0026/g, "&")
+          .replace(/\\//g, "/")
+          .replace(/\u0026/g, "&")
           .replace(/&amp;/g, "&");
-        const rootDataMatch = rootHtml.match(/(?:var\\s+)?ytInitialData\\s*=\\s*(\\{[\\s\\S]*?\\});/);
+        const rootDataMatch = rootHtml.match(/(?:var\s+)?ytInitialData\s*=\s*(\{[\s\S]*?\});/);
         if (rootDataMatch) {
           try {
             const rootData = JSON.parse(rootDataMatch[1]) as Json;
@@ -206,10 +206,10 @@ async function scrapeChannelPage(channelUrl: string): Promise<ScrapedChannelData
         resolvedAvatarUrl ??=
           rootHtml.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] ??
           rootHtml.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)?.[1] ??
-          rootHtml.match(/https?:\\/\\/(?:yt3\\.ggpht\\.com|yt3\\.googleusercontent\\.com)\\/[^"'\\s<]+/i)?.[0] ??
+          rootHtml.match(/https?:\/\/(?:yt3\.ggpht\.com|yt3\.googleusercontent\.com)\/[^"'\s<]+/i)?.[0] ??
           null;
         if (resolvedAvatarUrl) {
-          resolvedAvatarUrl = resolvedAvatarUrl.replace(/\\\\u0026/g, "&").replace(/&amp;/g, "&");
+          resolvedAvatarUrl = resolvedAvatarUrl.replace(/\\u0026/g, "&").replace(/&amp;/g, "&");
         }
       }
     } catch {
