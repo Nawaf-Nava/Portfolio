@@ -221,7 +221,8 @@ async function scrapeVideoComments(video: VideoItem): Promise<YoutubeComment[]> 
         (asArr(textObj?.runs) ?? []).map((r) => asStr(asObj(r)?.text)).join("");
       const thumbs = asArr(asObj(item.authorThumbnail)?.thumbnails) ?? [];
       const avatarUrl = asStr(asObj(thumbs[thumbs.length - 1])?.url);
-      const publishedObj = asObj(item.publishedTimeText);\n      const published = asStr(publishedObj?.simpleText) || (asArr(publishedObj?.runs) ?? []).map((r) => asStr(asObj(r)?.text)).join("");
+      const publishedObj = asObj(item.publishedTimeText);
+      const published = asStr(publishedObj?.simpleText) || (asArr(publishedObj?.runs) ?? []).map((r) => asStr(asObj(r)?.text)).join("");
       const likeCount = asStr(asObj(item.voteCount)?.simpleText) || "0";
       if (!text.trim()) continue;
       comments.push({
