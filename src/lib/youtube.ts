@@ -313,7 +313,7 @@ async function getEjptPlaylistCard(): Promise<VideoItem | null> {
   try {
     const res = await fetch(
       `https://www.youtube.com/feeds/videos.xml?playlist_id=${EJPT_PLAYLIST_ID}`,
-      { next: { revalidate: 3600 } }
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) }
     );
     if (!res.ok) return null;
     const xml = await res.text();
