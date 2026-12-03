@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowUpRight, Play } from "lucide-react";
+import { ArrowUpRight, Instagram as InstagramIcon, Play } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Marquee from "@/components/ui/Marquee";
 import { getYoutubeChannelData } from "@/lib/youtube";
@@ -20,7 +20,7 @@ export default async function Instagram() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <SectionHeading eyebrow="Short Form / Instagram" title="Instagram Reels" accent="red" />
-          <a href={INSTAGRAM_PROFILE} target="_blank" rel="noopener noreferrer" aria-label="Visit Nawaf Instagram profile" className="inline-flex items-center gap-3 self-start rounded-full border border-neon-red/35 bg-black/30 px-3 py-2 text-xs font-hack tracking-wider text-white/80 transition-all hover:border-neon-red hover:text-white md:mb-4">
+          <a href={INSTAGRAM_PROFILE} target="_blank" rel="noopener noreferrer" aria-label="Visit Nawaf Instagram profile" className="inline-flex items-center gap-2 self-start text-xs font-hack tracking-wider text-white/80 transition-colors hover:text-white md:mb-4">
             {avatarUrl ? (
               <Image
                 src={avatarUrl}
@@ -33,6 +33,7 @@ export default async function Instagram() {
             ) : (
               <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-neon-red text-[10px] text-neon-red">NAWAF</span>
             )}
+            <InstagramIcon size={20} className="text-neon-red" aria-label="Instagram" />
             <span>@nawaf_navaa</span>
             <ArrowUpRight size={15} />
           </a>
@@ -43,7 +44,7 @@ export default async function Instagram() {
           {COVERS.map((cover) => {
             const isRed = cover.accent === "red";
             return (
-              <a key={cover.number} href={INSTAGRAM_PROFILE} target="_blank" rel="noopener noreferrer" aria-label={`Open Nawaf Instagram profile from Reel ${cover.number}`} className={`group relative isolate aspect-[3/4] w-[200px] shrink-0 overflow-hidden rounded-xl border bg-[#080b10] transition-all duration-300 hover:-translate-y-1 sm:w-[220px] ${isRed ? "border-neon-red/35 hover:border-neon-red/80 hover:shadow-[0_12px_34px_rgba(255,0,60,0.2)]" : "border-neon-cyan/35 hover:border-neon-cyan/80 hover:shadow-[0_12px_34px_rgba(0,229,255,0.18)]"}`}>
+              <a key={cover.number} href={INSTAGRAM_PROFILE} target="_blank" rel="noopener noreferrer" aria-label={`Open Nawaf Instagram profile from Reel ${cover.number}`} className={`group relative isolate aspect-[9/16] w-[160px] shrink-0 overflow-hidden rounded-xl border bg-[#080b10] transition-all duration-300 hover:-translate-y-1 sm:w-[180px] ${isRed ? "border-neon-red/35 hover:border-neon-red/80 hover:shadow-[0_12px_34px_rgba(255,0,60,0.2)]" : "border-neon-cyan/35 hover:border-neon-cyan/80 hover:shadow-[0_12px_34px_rgba(0,229,255,0.18)]"}`}>
                 <img src={cover.image} alt={`Animated cover for Instagram Reel ${cover.number}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
                 <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/5 to-black/90" />
                 <div className={`pointer-events-none absolute inset-0 opacity-25 ${isRed ? "bg-[radial-gradient(circle_at_85%_15%,rgba(255,0,60,0.48),transparent_42%)]" : "bg-[radial-gradient(circle_at_15%_15%,rgba(0,229,255,0.42),transparent_44%)]"}`} />
