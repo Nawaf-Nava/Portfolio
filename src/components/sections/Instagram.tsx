@@ -1,6 +1,8 @@
+import Image from "next/image";
 import { ArrowUpRight, Play } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Marquee from "@/components/ui/Marquee";
+import { getYoutubeChannelData } from "@/lib/youtube";
 
 const INSTAGRAM_PROFILE = "https://www.instagram.com/nawaf_navaa/";
 
@@ -10,14 +12,27 @@ const COVERS = [
   { number: "03", title: "REEL 03", subtitle: "CYBER CONTENT", tag: "NAVA / INSTAGRAM", image: "/images/instagram/reel-03.gif", accent: "red", code: "03 // PLAY" },
 ];
 
-export default function Instagram() {
+export default async function Instagram() {
+  const { avatarUrl } = await getYoutubeChannelData();
+
   return (
     <section id="instagram" className="relative bg-transparent px-5 py-24 md:px-8">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <SectionHeading eyebrow="Short Form / Instagram" title="Instagram Reels" accent="red" />
           <a href={INSTAGRAM_PROFILE} target="_blank" rel="noopener noreferrer" aria-label="Visit Nawaf Instagram profile" className="inline-flex items-center gap-3 self-start rounded-full border border-neon-red/35 bg-black/30 px-3 py-2 text-xs font-hack tracking-wider text-white/80 transition-all hover:border-neon-red hover:text-white md:mb-4">
-            <img src="https://unavatar.io/instagram/nawaf_navaa" alt="Nawaf Instagram profile picture" width="44" height="44" loading="lazy" referrerPolicy="no-referrer" className="h-11 w-11 rounded-full border-2 border-neon-red object-cover shadow-[0_0_12px_rgba(255,0,60,0.35)]" />
+            {avatarUrl ? (
+              <Image
+                src={avatarUrl}
+                alt="Nawaf YouTube channel"
+                width={44}
+                height={44}
+                unoptimized
+                className="h-11 w-11 rounded-full border-2 border-neon-red object-cover shadow-[0_0_12px_rgba(255,0,60,0.35)]"
+              />
+            ) : (
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-neon-red text-[10px] text-neon-red">NAWAF</span>
+            )}
             <span>@nawaf_navaa</span>
             <ArrowUpRight size={15} />
           </a>
