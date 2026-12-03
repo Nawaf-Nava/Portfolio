@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Youtube } from "lucide-react";
+import { SiYoutube as Youtube } from "react-icons/si";
 import SectionHeading from "@/components/ui/SectionHeading";
 import VideoGallery from "@/components/ui/VideoGallery";
 import { getYoutubeChannelData } from "@/lib/youtube";
