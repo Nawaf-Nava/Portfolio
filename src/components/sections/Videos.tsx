@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Youtube } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import VideoGallery from "@/components/ui/VideoGallery";
 import { getYoutubeChannelData } from "@/lib/youtube";
@@ -39,6 +40,7 @@ export default async function Videos() {
                 NAWAF
               </span>
             )}
+            <Youtube size={20} className="text-neon-red" aria-label="YouTube" />
             {subscribers && (
               <span className="text-[11px] font-hack text-white/55 tabular-nums">
                 {subscribers}
