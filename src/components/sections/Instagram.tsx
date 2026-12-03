@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { ArrowUpRight, Instagram as InstagramIcon, Play } from "lucide-react";
+import { ArrowUpRight, Play } from "lucide-react";
+import { SiInstagram as InstagramIcon } from "react-icons/si";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Marquee from "@/components/ui/Marquee";
 import { getYoutubeChannelData } from "@/lib/youtube";
