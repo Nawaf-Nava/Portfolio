@@ -1,6 +1,6 @@
-import Image from "next/image";
 import SectionHeading from "@/components/ui/SectionHeading";
 import VideoGallery from "@/components/ui/VideoGallery";
+import InstagramAvatar from "@/components/ui/InstagramAvatar";
 import { getYoutubeChannelData } from "@/lib/youtube";
 import socials from "@/data/socials.json";
 
@@ -9,7 +9,7 @@ function compactSubscriberCount(value: string): string {
 }
 
 export default async function Videos() {
-  const { videos, avatarUrl, subscriberCount } = await getYoutubeChannelData();
+  const { videos, subscriberCount } = await getYoutubeChannelData();
   const channel = socials.find((s) => s.name === "YouTube")?.url ?? "#";
   const subscribers = compactSubscriberCount(subscriberCount);
 
@@ -25,20 +25,7 @@ export default async function Videos() {
             aria-label="Visit Nawaf YouTube channel"
             className="inline-flex items-center gap-2 -mt-5 rounded-full transition-transform hover:scale-105"
           >
-            {avatarUrl ? (
-              <Image
-                src={avatarUrl}
-                alt="Nawaf YouTube channel"
-                width={40}
-                height={40}
-                unoptimized
-                className="h-10 w-10 rounded-full object-cover border-2 border-neon-red shadow-[0_0_12px_rgba(255,0,60,0.35)]"
-              />
-            ) : (
-              <span className="h-10 w-10 rounded-full border-2 border-neon-red flex items-center justify-center text-[10px] font-hack text-neon-red">
-                NAWAF
-              </span>
-            )}
+            <InstagramAvatar />
             {subscribers && (
               <span className="text-[11px] font-hack text-white/55 tabular-nums">
                 {subscribers}
