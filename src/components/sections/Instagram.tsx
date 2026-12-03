@@ -76,7 +76,6 @@ export default async function Instagram() {
           </a>
         </div>
         <p className="mt-4 text-center font-hack text-[10px] tracking-wide text-white/35">Select any animated cover to visit the Instagram profile and explore all Reels.</p>
-        <p className="mt-2 text-center font-hack text-[9px] text-white/25">Profile avatar provided by <a href="https://unavatar.io" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white/50">Unavatar</a>.</p>
       </div>
     </section>
   );
