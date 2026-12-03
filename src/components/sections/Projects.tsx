@@ -2,9 +2,16 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, LockKeyhole } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import projects from "@/data/projects.json";
+
+const statusStyles: Record<string, string> = {
+  development: "border-amber-400/40 text-amber-200 bg-amber-950/70",
+  restricted: "border-red-500/50 text-red-200 bg-red-950/80",
+  testing: "border-cyan-400/40 text-cyan-200 bg-cyan-950/70",
+  available: "border-emerald-400/40 text-emerald-200 bg-emerald-950/70",
+};
 
 export default function Projects() {
   return (
@@ -35,6 +42,22 @@ export default function Projects() {
                   {project.category}
                 </span>
               </div>
+
+              <div
+                className={`relative flex min-h-11 items-center justify-center overflow-hidden border-y px-4 py-2 text-center font-hack text-xs font-bold tracking-[0.12em] ${statusStyles[project.statusType] ?? "border-white/15 text-white/80 bg-slate-950/80"}`}
+                role="status"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-[0.13]"
+                  style={{
+                    backgroundImage:
+                      "repeating-linear-gradient(135deg, currentColor 0, currentColor 7px, transparent 7px, transparent 17px)",
+                  }}
+                />
+                <span className="relative z-10">{project.status}</span>
+              </div>
+
               <div className="p-6">
                 <h3 className="font-display font-bold text-lg mb-2 neon-text-cyan">
                   {project.title}
@@ -50,14 +73,28 @@ export default function Projects() {
                     </span>
                   ))}
                 </div>
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-md bg-neon-red text-xs font-hack uppercase tracking-wider hover:shadow-[0_0_16px_rgba(255,0,60,0.6)] transition-shadow"
-                >
-                  <ExternalLink size={14} /> Open Project
-                </a>
+
+                {project.disabled ? (
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-md border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-hack uppercase tracking-wider text-white/35 opacity-60"
+                  >
+                    <LockKeyhole size={14} />
+                    غير متاح حالياً
+                  </button>
+                ) : (
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex w-full items-center justify-center gap-2 rounded-md bg-neon-red px-4 py-2.5 text-xs font-hack uppercase tracking-wider transition-shadow hover:shadow-[0_0_16px_rgba(255,0,60,0.6)]"
+                  >
+                    <ExternalLink size={14} />
+                    {project.id === "sercal" ? "يمكنك الزيارة فقط" : "فتح المشروع"}
+                  </a>
+                )}
               </div>
             </motion.div>
           ))}
