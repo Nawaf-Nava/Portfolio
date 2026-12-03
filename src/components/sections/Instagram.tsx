@@ -23,6 +23,7 @@ export default function Instagram() {
           </a>
         </div>
 
+        <div className="relative left-1/2 w-screen -translate-x-1/2 md:left-auto md:w-full md:translate-x-0">
         <Marquee speed={34} edgeColor="#0a0d10">
           {COVERS.map((cover) => {
             const isRed = cover.accent === "red";
@@ -52,6 +53,7 @@ export default function Instagram() {
             );
           })}
         </Marquee>
+        </div>
 
         <div className="mt-8 flex justify-center">
           <a href={INSTAGRAM_PROFILE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-md bg-neon-red px-6 py-3 font-hack text-xs uppercase tracking-wider text-white transition-all hover:shadow-[0_0_22px_rgba(255,0,60,0.4)]">
