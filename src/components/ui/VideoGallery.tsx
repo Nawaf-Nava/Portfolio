@@ -10,7 +10,7 @@ export default function VideoGallery({ videos }: { videos: VideoItem[] }) {
 
   return (
     <div className="relative left-1/2 w-screen -translate-x-1/2">
-      <Marquee duplicate={false} edgeColor="#0a0d10">
+      <Marquee edgeColor="#0a0d10">
         {playableVideos.map((video) => {
           const videoUrl = video.playlistId
             ? `https://www.youtube.com/playlist?list=${encodeURIComponent(video.playlistId)}`
@@ -23,7 +23,7 @@ export default function VideoGallery({ videos }: { videos: VideoItem[] }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Watch ${video.title} on YouTube`}
-              className="cyber-card w-[290px] sm:w-[340px] shrink-0 overflow-hidden group text-left snap-start"
+              className="cyber-card w-[290px] sm:w-[340px] shrink-0 overflow-hidden group text-left"
             >
               <div className="relative w-full aspect-video bg-white/5 overflow-hidden">
                 <Image
