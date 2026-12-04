@@ -64,7 +64,7 @@ export default function TerminalToolsPage() {
 
       <div
         aria-label="Terminal tools library"
-        className="honeycomb relative z-10 mx-auto grid w-fit grid-cols-[repeat(2,112.5px)] auto-rows-[173.2px] pb-[86.6px] pr-[37.5px] sm:grid-cols-[repeat(3,142.5px)] sm:auto-rows-[219.4px] sm:pb-[109.7px] sm:pr-[47.5px] lg:grid-cols-[repeat(4,165px)] lg:auto-rows-[254px] lg:pb-[127px] lg:pr-[55px]"
+        className="honeycomb relative z-10 mx-auto grid w-fit grid-cols-[repeat(2,112.5px)] auto-rows-[129.9px] pb-[64.95px] pr-[37.5px] sm:grid-cols-[repeat(3,142.5px)] sm:auto-rows-[164.55px] sm:pb-[82.275px] sm:pr-[47.5px] lg:grid-cols-[repeat(4,165px)] lg:auto-rows-[190.5px] lg:pb-[95.25px] lg:pr-[55px]"
       >
         {terminalTools.map((tool, index) => {
           const tone = palettes[index % palettes.length];
@@ -76,7 +76,7 @@ export default function TerminalToolsPage() {
               initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.48, delay: index * 0.055, ease: "easeOut" }}
-              className="hex-cell relative h-[173.2px] w-[150px] sm:h-[219.4px] sm:w-[190px] lg:h-[254px] lg:w-[220px]"
+              className="hex-cell relative h-[129.9px] w-[150px] sm:h-[164.55px] sm:w-[190px] lg:h-[190.5px] lg:w-[220px]"
             >
               <Link
                 href={"/terminal-tools/" + tool.slug}
@@ -165,17 +165,17 @@ export default function TerminalToolsPage() {
         .tool-hex:hover {
           filter: brightness(1.18) drop-shadow(0 0 16px rgba(0,217,255,.18));
         }
-        /* True flat-top honeycomb: horizontal columns overlap by 25%; alternating
-           columns descend by half a cell height so neighboring edges meet. */
+        /* Regular flat-top hexagons: adjacent columns overlap by 25% and
+           alternate columns shift down by half a cell height. */
         @media (max-width: 639px) {
-          .hex-cell:nth-child(2n) { translate: 0 86.6px; }
+          .hex-cell:nth-child(2n) { translate: 0 64.95px; }
         }
         @media (min-width: 640px) and (max-width: 1023px) {
-          .hex-cell:nth-child(3n + 2) { translate: 0 109.7px; }
+          .hex-cell:nth-child(3n + 2) { translate: 0 82.275px; }
         }
         @media (min-width: 1024px) {
           .hex-cell:nth-child(4n + 2),
-          .hex-cell:nth-child(4n + 4) { translate: 0 127px; }
+          .hex-cell:nth-child(4n + 4) { translate: 0 95.25px; }
         }
         @media (prefers-reduced-motion: reduce) {
           .tool-hex, .tool-hex * { transition-duration: .01ms !important; }
