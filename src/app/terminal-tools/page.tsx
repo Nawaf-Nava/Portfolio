@@ -211,12 +211,14 @@ export default function TerminalToolsPage() {
           }
         }
         /* Offset complete alternate rows, not every cell after a column. */
-        .hex-cell:nth-child(6n + 4),
-        .hex-cell:nth-child(6n + 5),
-        .hex-cell:nth-child(6n + 6) {
-          translate: calc(var(--hex-pitch) / 2) 0;
+        @media (max-width: 639px) {
+          .hex-cell:nth-child(6n + 4),
+          .hex-cell:nth-child(6n + 5),
+          .hex-cell:nth-child(6n + 6) {
+            translate: calc(var(--hex-pitch) / 2) 0;
+          }
         }
-        @media (min-width: 640px) {
+        @media (min-width: 640px) and (max-width: 1099px) {
           .hex-cell:nth-child(8n + 5),
           .hex-cell:nth-child(8n + 6),
           .hex-cell:nth-child(8n + 7),
@@ -224,7 +226,7 @@ export default function TerminalToolsPage() {
             translate: calc(var(--hex-pitch) / 2) 0;
           }
         }
-        @media (min-width: 1100px) {
+        @media (min-width: 1100px) and (max-width: 1535px) {
           .hex-cell:nth-child(12n + 7),
           .hex-cell:nth-child(12n + 8),
           .hex-cell:nth-child(12n + 9),
