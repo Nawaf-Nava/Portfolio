@@ -3,83 +3,28 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  Boxes,
-  Code2,
-  GitFork,
-  Search,
-  Terminal,
-  Wrench,
-  Layers3,
-  ShieldCheck,
-  BookOpen,
-} from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Search, Terminal, ShieldCheck } from "lucide-react";
+import { terminalTools } from "@/data/terminal-tools";
 
-type CategoryId = "all" | "my-tools" | "modified" | "used";
-
-const CATEGORIES: {
-  id: CategoryId;
-  title: string;
-  subtitle: string;
-  description: string;
-  icon: typeof Terminal;
-  accent: "red" | "cyan";
-}[] = [
-  {
-    id: "my-tools",
-    title: "My Tools",
-    subtitle: "ORIGINAL DEVELOPMENT",
-    description:
-      "Command-line tools and utilities designed and built by Nawaf.",
-    icon: Code2,
-    accent: "red",
-  },
-  {
-    id: "modified",
-    title: "Modified Tools",
-    subtitle: "OPEN-SOURCE EXTENSIONS",
-    description:
-      "Open-source projects that have been adapted, extended, or improved.",
-    icon: GitFork,
-    accent: "cyan",
-  },
-  {
-    id: "used",
-    title: "Used Tools",
-    subtitle: "DAILY TOOLKIT",
-    description:
-      "External tools and utilities used across development and technical work.",
-    icon: Wrench,
-    accent: "red",
-  },
-];
-
-const FILTERS: { id: CategoryId; label: string }[] = [
-  { id: "all", label: "All tools" },
-  { id: "my-tools", label: "My tools" },
-  { id: "modified", label: "Modified" },
-  { id: "used", label: "Used tools" },
-];
+const CATEGORY_LABELS = {
+  "my-tools": "MY TOOLS",
+  modified: "MODIFIED TOOL",
+  used: "USED TOOL",
+} as const;
 
 export default function TerminalToolsPage() {
-  const [activeCategory, setActiveCategory] = useState<CategoryId>("all");
   const [search, setSearch] = useState("");
 
-  const visibleCategories = useMemo(() => {
+  const visibleTools = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return CATEGORIES.filter((category) => {
-      const matchesCategory =
-        activeCategory === "all" || category.id === activeCategory;
-      const matchesSearch =
-        !query ||
-        category.title.toLowerCase().includes(query) ||
-        category.description.toLowerCase().includes(query) ||
-        category.subtitle.toLowerCase().includes(query);
-      return matchesCategory && matchesSearch;
-    });
-  }, [activeCategory, search]);
+    if (!query) return terminalTools;
+    return terminalTools.filter((tool) =>
+      [tool.name, tool.shortDescription, tool.ownership, CATEGORY_LABELS[tool.category]]
+        .join(" ")
+        .toLowerCase()
+        .includes(query),
+    );
+  }, [search]);
 
   return (
     <main className="relative min-h-screen overflow-hidden px-5 pb-24 pt-32 md:px-8 md:pt-36">
@@ -117,108 +62,38 @@ export default function TerminalToolsPage() {
                 TERMINAL <span className="neon-text-cyan">TOOLS</span>
               </h1>
               <p className="mt-5 max-w-2xl text-sm leading-7 text-white/55 sm:text-base">
-                A curated library of command-line utilities, original projects,
+                A visual library of command-line utilities, original projects,
                 and technical tools used across development and cybersecurity.
               </p>
             </div>
 
-            <div className="flex items-center gap-3 self-start rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 lg:self-auto">
-              <Boxes size={19} className="text-neon-red" />
+            <div className="flex items-center gap-3 self-start border-l-2 border-neon-red/70 pl-4 lg:self-auto">
               <div>
                 <p className="font-hack text-[10px] uppercase tracking-wider text-white/40">
-                  Collection
+                  Total collection
                 </p>
-                <p className="text-sm font-semibold text-white">3 categories</p>
+                <p className="text-2xl font-semibold tabular-nums text-white">
+                  {String(terminalTools.length).padStart(2, "0")}
+                  <span className="ml-2 text-xs font-normal text-white/35">TOOLS</span>
+                </p>
               </div>
             </div>
           </div>
         </motion.header>
 
-        <section aria-label="Tool categories" className="mb-12">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <section aria-label="All terminal tools">
+          <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
               <p className="font-hack text-[10px] uppercase tracking-[0.2em] text-neon-red">
-                Browse repository
+                Honeycomb collection
               </p>
-              <h2 className="mt-2 font-display text-xl font-semibold text-white">
-                Explore categories
-              </h2>
-            </div>
-            <span className="font-hack text-[10px] uppercase tracking-wider text-white/35">
-              03 / Collections
-            </span>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            {CATEGORIES.map((category, index) => {
-              const Icon = category.icon;
-              const selected = activeCategory === category.id;
-              const cyan = category.accent === "cyan";
-              return (
-                <motion.button
-                  key={category.id}
-                  type="button"
-                  onClick={() =>
-                    setActiveCategory(selected ? "all" : category.id)
-                  }
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: index * 0.08 }}
-                  aria-pressed={selected}
-                  className={`group relative min-h-56 overflow-hidden rounded-xl border p-6 text-left transition-all duration-300 hover:-translate-y-1 ${
-                    selected
-                      ? cyan
-                        ? "border-neon-cyan/70 bg-neon-cyan/[0.08] shadow-[0_0_28px_rgba(0,229,255,0.12)]"
-                        : "border-neon-red/70 bg-neon-red/[0.07] shadow-[0_0_28px_rgba(255,0,60,0.12)]"
-                      : "border-white/10 bg-white/[0.025] hover:border-white/25 hover:bg-white/[0.045]"
-                  }`}
-                >
-                  <div className="flex items-start justify-between">
-                    <div
-                      className={`rounded-lg border p-3 ${
-                        cyan
-                          ? "border-neon-cyan/25 bg-neon-cyan/10 text-neon-cyan"
-                          : "border-neon-red/25 bg-neon-red/10 text-neon-red"
-                      }`}
-                    >
-                      <Icon size={22} />
-                    </div>
-                    <ArrowUpRight
-                      size={18}
-                      className="text-white/30 transition-all group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-white"
-                    />
-                  </div>
-                  <p
-                    className={`mt-7 font-hack text-[9px] tracking-[0.18em] ${
-                      cyan ? "text-neon-cyan/70" : "text-neon-red/70"
-                    }`}
-                  >
-                    {category.subtitle}
-                  </p>
-                  <h3 className="mt-2 font-display text-lg font-bold text-white">
-                    {category.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-white/45">
-                    {category.description}
-                  </p>
-                </motion.button>
-              );
-            })}
-          </div>
-        </section>
-
-        <section aria-label="Tools library">
-          <div className="mb-5 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-            <div>
-              <p className="font-hack text-[10px] uppercase tracking-[0.2em] text-neon-cyan">
-                Repository index
-              </p>
-              <h2 className="mt-2 font-display text-xl font-semibold text-white">
-                Tool library
+              <h2 className="mt-2 font-display text-2xl font-semibold text-white">
+                All tools <span className="text-white/35">/</span>{" "}
+                <span className="text-sm font-normal text-white/40">One library</span>
               </h2>
             </div>
 
-            <div className="relative w-full md:max-w-sm">
+            <div className="relative w-full sm:max-w-sm">
               <Search
                 size={17}
                 className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/35"
@@ -226,108 +101,97 @@ export default function TerminalToolsPage() {
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search categories..."
-                aria-label="Search tool categories"
+                placeholder="Search all tools..."
+                aria-label="Search all tools"
                 className="h-12 w-full rounded-lg border border-white/10 bg-white/[0.035] pl-11 pr-4 text-sm text-white outline-none transition-colors placeholder:text-white/30 focus:border-neon-cyan/50"
               />
             </div>
           </div>
 
-          <div className="mb-6 flex flex-wrap gap-2">
-            {FILTERS.map((filter) => (
-              <button
-                key={filter.id}
-                type="button"
-                onClick={() => setActiveCategory(filter.id)}
-                aria-pressed={activeCategory === filter.id}
-                className={`rounded-md border px-4 py-2 font-hack text-[10px] uppercase tracking-wider transition-colors ${
-                  activeCategory === filter.id
-                    ? "border-neon-red/60 bg-neon-red/10 text-white"
-                    : "border-white/10 bg-white/[0.02] text-white/45 hover:border-white/25 hover:text-white/80"
-                }`}
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
-
-          {visibleCategories.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleCategories.map((category) => {
-                const Icon = category.icon;
-                return (
-                  <button
-                    key={category.id}
-                    type="button"
-                    onClick={() => setActiveCategory(category.id)}
-                    className="flex items-center gap-4 rounded-lg border border-white/10 bg-[#0b0d12]/75 p-4 text-left transition-colors hover:border-neon-cyan/35"
+          {visibleTools.length > 0 ? (
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-1 gap-y-[-1.25rem] sm:gap-x-2">
+              {visibleTools.map((tool, index) => (
+                <motion.div
+                  key={tool.slug}
+                  initial={{ opacity: 0, scale: 0.88, y: 18 }}
+                  animate={{ opacity: 1, scale: 1, y: index % 2 ? 34 : 0 }}
+                  transition={{ duration: 0.4, delay: Math.min(index * 0.045, 0.5) }}
+                  className="relative h-[218px] w-[188px] shrink-0 sm:h-[250px] sm:w-[216px]"
+                >
+                  <Link
+                    href={`/terminal-tools/${tool.slug}`}
+                    aria-label={`Open ${tool.name} details`}
+                    className="group absolute inset-0 overflow-hidden bg-[#10151d] text-left outline-none transition duration-300 hover:z-10 hover:scale-[1.045] focus-visible:ring-2 focus-visible:ring-neon-cyan"
+                    style={{
+                      clipPath:
+                        "polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%)",
+                      backgroundImage: tool.coverImage
+                        ? `linear-gradient(180deg, rgba(5,8,14,.08) 5%, rgba(5,8,14,.88) 100%), url("${tool.coverImage}")`
+                        : "linear-gradient(145deg, rgba(0,229,255,.14), transparent 42%), linear-gradient(25deg, rgba(255,0,60,.2), transparent 58%), #10151d",
+                      backgroundPosition: "center",
+                      backgroundSize: "cover",
+                    }}
                   >
-                    <div className="rounded-md bg-white/[0.05] p-3 text-neon-cyan">
-                      <Icon size={19} />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-white">{category.title}</p>
-                      <p className="mt-1 truncate text-xs text-white/40">
-                        {category.subtitle}
-                      </p>
-                    </div>
-                    <ArrowUpRight size={16} className="text-white/35" />
-                  </button>
-                );
-              })}
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-[2px] opacity-70 transition-opacity duration-300 group-hover:opacity-100"
+                      style={{
+                        clipPath:
+                          "polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%)",
+                        background:
+                          "linear-gradient(145deg, rgba(0,229,255,.18), transparent 38%, rgba(255,0,60,.16))",
+                      }}
+                    />
+                    <span className="absolute inset-0 flex flex-col justify-end px-8 pb-10 sm:px-9 sm:pb-12">
+                      <span className="mb-2 flex items-center justify-between gap-2">
+                        <span className="font-hack text-[8px] tracking-[0.13em] text-neon-cyan sm:text-[9px]">
+                          {CATEGORY_LABELS[tool.category]}
+                        </span>
+                        <ArrowUpRight
+                          size={15}
+                          className="shrink-0 text-white/55 transition-all group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-neon-cyan"
+                        />
+                      </span>
+                      <span className="line-clamp-2 font-display text-base font-bold leading-tight text-white sm:text-lg">
+                        {tool.name}
+                      </span>
+                      <span className="mt-2 line-clamp-2 text-[10px] leading-4 text-white/60 sm:text-xs">
+                        {tool.shortDescription}
+                      </span>
+                    </span>
+                  </Link>
+                </motion.div>
+              ))}
             </div>
           ) : (
-            <div className="rounded-xl border border-white/10 bg-white/[0.02] px-6 py-12 text-center">
-              <Search size={24} className="mx-auto text-white/30" />
-              <p className="mt-4 text-sm font-semibold text-white">
-                No matching categories
+            <div className="mx-auto max-w-2xl py-16 text-center">
+              <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center text-neon-cyan">
+                <ShieldCheck size={30} />
+              </div>
+              <h3 className="font-display text-lg font-semibold text-white">
+                {search ? "No matching tools" : "The tool library is being prepared"}
+              </h3>
+              <p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-white/45">
+                {search
+                  ? "Try another search term."
+                  : "Verified tools will appear here as individual hexagonal covers. Each cell opens its own details page and README. No sample or unverified tools are displayed."}
               </p>
-              <p className="mt-2 text-xs text-white/40">
-                Try another search term or reset the category filter.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch("");
-                  setActiveCategory("all");
-                }}
-                className="mt-5 rounded-md border border-neon-cyan/35 px-4 py-2 font-hack text-[10px] uppercase tracking-wider text-neon-cyan transition-colors hover:bg-neon-cyan/10"
-              >
-                Reset filters
-              </button>
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  className="mt-5 text-xs text-neon-cyan transition-colors hover:text-white"
+                >
+                  Clear search
+                </button>
+              )}
             </div>
           )}
-
-          <div className="mt-8 rounded-xl border border-dashed border-white/15 bg-white/[0.015] p-7 sm:p-9">
-            <div className="mx-auto max-w-xl text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-neon-red/25 bg-neon-red/[0.07] text-neon-red">
-                <Layers3 size={22} />
-              </div>
-              <h3 className="mt-5 font-display text-base font-semibold text-white">
-                The collection is being organized
-              </h3>
-              <p className="mt-3 text-sm leading-7 text-white/45">
-                Tool entries will appear here after their names, sources,
-                categories, and documentation have been verified. No placeholder
-                tools or unverified project details are listed.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-[10px] text-white/35">
-                <span className="inline-flex items-center gap-2">
-                  <ShieldCheck size={13} className="text-neon-cyan" />
-                  Verified sources
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <BookOpen size={13} className="text-neon-red" />
-                  README documentation
-                </span>
-              </div>
-            </div>
-          </div>
         </section>
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center">
+        <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center">
           <p className="font-hack text-[9px] uppercase tracking-[0.16em] text-white/25">
-            NAWAF / TERMINAL TOOLS / INDEX
+            NAWAF / TERMINAL TOOLS / HONEYCOMB INDEX
           </p>
           <Link
             href="/#terminal-tools"
