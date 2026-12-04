@@ -11,16 +11,16 @@ export default function TerminalToolsEntry() {
   return (
     <section
       id="terminal-tools"
-      className="px-5 py-12 md:px-8 md:py-16"
+      className="w-full py-12 md:py-16"
       aria-labelledby="terminal-tools-title"
     >
-      <div className="mx-auto w-full max-w-5xl">
+      <div className="w-full">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.55 }}
-          className="relative isolate flex min-h-[260px] items-center overflow-hidden rounded-2xl border border-white/10 bg-[#080b12] sm:min-h-[320px] lg:min-h-[380px]"
+          className="relative isolate flex min-h-[260px] w-full items-center overflow-hidden rounded-none border-y border-white/10 bg-[#080b12] sm:min-h-[320px] lg:min-h-[380px]"
           style={{
             backgroundImage: `linear-gradient(90deg, rgba(4, 7, 13, .88) 0%, rgba(4, 7, 13, .58) 48%, rgba(4, 7, 13, .16) 100%), url("${bannerImage}")`,
             backgroundPosition: "center",
