@@ -14,7 +14,7 @@ export default function TerminalToolsEntry() {
       className="px-5 py-12 md:px-8 md:py-16"
       aria-labelledby="terminal-tools-title"
     >
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto w-full max-w-5xl">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
