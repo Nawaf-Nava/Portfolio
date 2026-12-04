@@ -185,15 +185,13 @@ export default function TerminalToolsPage() {
            Each row advances by 3/4 of the hex width; alternate rows shift
            by half that pitch so neighboring angled edges meet. */
         .honeycomb {
-          --hex-width: 150px;
-          --hex-height: 129.9px;
-          --hex-pitch: 112.5px;
+          --hex-width: 130px;
+          --hex-height: 112.58px;
+          --hex-pitch: 97.5px;
           grid-template-columns: repeat(3, var(--hex-pitch));
           grid-auto-rows: var(--hex-height);
           align-content: start;
           justify-items: start;
-          position: relative;
-          left: calc(var(--hex-pitch) / -4);
         }
         .hex-cell {
           width: var(--hex-width) !important;
