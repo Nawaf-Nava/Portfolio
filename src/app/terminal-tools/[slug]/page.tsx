@@ -19,7 +19,9 @@ export default async function ToolDetailsPage({ params }: ToolDetailsPageProps) 
       ? "MY TOOLS / ORIGINAL DEVELOPMENT"
       : tool.category === "modified"
         ? "MODIFIED TOOLS / OPEN-SOURCE EXTENSION"
-        : "USED TOOLS / EXTERNAL TOOLKIT";
+        : tool.category === "used"
+        ? "USED TOOLS / EXTERNAL TOOLKIT"
+        : "EXTERNAL PROJECT / OPEN-SOURCE REPOSITORY";
 
   return (
     <main className="relative min-h-screen overflow-hidden px-5 pb-24 pt-32 md:px-8 md:pt-36">
