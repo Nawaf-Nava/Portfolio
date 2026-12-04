@@ -64,7 +64,7 @@ export default function TerminalToolsPage() {
 
       <div
         aria-label="Terminal tools library"
-        className="honeycomb relative z-10 mx-auto grid w-fit grid-cols-[repeat(2,112.5px)] auto-rows-[129.9px] pr-[56.25px] sm:grid-cols-[repeat(3,142.5px)] sm:auto-rows-[164.55px] sm:pr-[71.25px] lg:grid-cols-[repeat(4,165px)] lg:auto-rows-[190.5px] lg:pr-[82.5px]"
+        className="honeycomb relative z-10 mx-auto grid w-fit grid-cols-[repeat(2,112.5px)] auto-rows-[173.2px] pb-[86.6px] pr-[37.5px] sm:grid-cols-[repeat(3,142.5px)] sm:auto-rows-[219.4px] sm:pb-[109.7px] sm:pr-[47.5px] lg:grid-cols-[repeat(4,165px)] lg:auto-rows-[254px] lg:pb-[127px] lg:pr-[55px]"
       >
         {terminalTools.map((tool, index) => {
           const tone = palettes[index % palettes.length];
@@ -165,17 +165,17 @@ export default function TerminalToolsPage() {
         .tool-hex:hover {
           filter: brightness(1.18) drop-shadow(0 0 16px rgba(0,217,255,.18));
         }
+        /* True flat-top honeycomb: horizontal columns overlap by 25%; alternating
+           columns descend by half a cell height so neighboring edges meet. */
         @media (max-width: 639px) {
-          .hex-cell:nth-child(4n + 3),
-          .hex-cell:nth-child(4n + 4) { transform: translateX(56.25px); }
+          .hex-cell:nth-child(2n) { translate: 0 86.6px; }
         }
         @media (min-width: 640px) and (max-width: 1023px) {
-          .hex-cell:nth-child(6n + 4),
-          .hex-cell:nth-child(6n + 5),
-          .hex-cell:nth-child(6n + 6) { transform: translateX(71.25px); }
+          .hex-cell:nth-child(3n + 2) { translate: 0 109.7px; }
         }
         @media (min-width: 1024px) {
-          .hex-cell:nth-child(n + 5) { transform: translateX(82.5px); }
+          .hex-cell:nth-child(4n + 2),
+          .hex-cell:nth-child(4n + 4) { translate: 0 127px; }
         }
         @media (prefers-reduced-motion: reduce) {
           .tool-hex, .tool-hex * { transition-duration: .01ms !important; }
