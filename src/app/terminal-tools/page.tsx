@@ -80,7 +80,7 @@ export default function TerminalToolsPage() {
 
       <div
         aria-label="Terminal tools library"
-        className="honeycomb relative z-10 grid w-full grid-cols-[repeat(2,112.5px)] auto-rows-[129.9px] justify-between pb-[64.95px] pr-[37.5px] sm:grid-cols-[repeat(4,142.5px)] sm:auto-rows-[164.55px] sm:pb-[82.275px] sm:pr-[47.5px] lg:grid-cols-[repeat(6,165px)] lg:auto-rows-[190.5px] lg:pb-[95.25px] lg:pr-[55px] 2xl:grid-cols-[repeat(8,165px)]"
+        className="honeycomb relative z-10 grid w-full grid-cols-[repeat(2,112.5px)] auto-rows-[129.9px] justify-start pb-[64.95px] pr-[37.5px] sm:grid-cols-[repeat(4,142.5px)] sm:auto-rows-[164.55px] sm:pb-[82.275px] sm:pr-[47.5px] min-[1100px]:grid-cols-[repeat(6,165px)] min-[1100px]:auto-rows-[190.5px] min-[1100px]:pb-[95.25px] min-[1100px]:pr-[55px] 2xl:grid-cols-[repeat(8,165px)]"
       >
         {terminalTools.map((tool, index) => {
           const tone = palettes[index % palettes.length];
@@ -190,7 +190,7 @@ export default function TerminalToolsPage() {
           .hex-cell:nth-child(4n + 2),
           .hex-cell:nth-child(4n + 4) { translate: 0 82.275px; }
         }
-        @media (min-width: 1024px) and (max-width: 1535px) {
+        @media (min-width: 1100px) and (max-width: 1535px) {
           .hex-cell:nth-child(6n + 2),
           .hex-cell:nth-child(6n + 4),
           .hex-cell:nth-child(6n + 6) { translate: 0 95.25px; }
