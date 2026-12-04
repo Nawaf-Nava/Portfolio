@@ -257,19 +257,37 @@ export default function TerminalToolsPage() {
             translate: calc(var(--hex-pitch) / 2) 0;
           }
         }
-        @media (min-width: 640px) and (max-width: 1099px) {
+        @media (min-width: 640px) and (max-width: 688px) {
           .hex-cell:nth-child(6n + 4),
           .hex-cell:nth-child(6n + 5),
           .hex-cell:nth-child(6n + 6) {
             translate: calc(var(--hex-pitch) / 2) 0;
           }
         }
-        @media (min-width: 1100px) and (max-width: 1535px) {
+        @media (min-width: 689px) and (max-width: 1099px) {
+          .hex-cell:nth-child(8n + 5),
+          .hex-cell:nth-child(8n + 6),
+          .hex-cell:nth-child(8n + 7),
+          .hex-cell:nth-child(8n + 8) {
+            translate: calc(var(--hex-pitch) / 2) 0;
+          }
+        }
+        @media (min-width: 1100px) and (max-width: 1127px) {
           .hex-cell:nth-child(10n + 6),
           .hex-cell:nth-child(10n + 7),
           .hex-cell:nth-child(10n + 8),
           .hex-cell:nth-child(10n + 9),
           .hex-cell:nth-child(10n + 10) {
+            translate: calc(var(--hex-pitch) / 2) 0;
+          }
+        }
+        @media (min-width: 1128px) and (max-width: 1535px) {
+          .hex-cell:nth-child(12n + 7),
+          .hex-cell:nth-child(12n + 8),
+          .hex-cell:nth-child(12n + 9),
+          .hex-cell:nth-child(12n + 10),
+          .hex-cell:nth-child(12n + 11),
+          .hex-cell:nth-child(12n + 12) {
             translate: calc(var(--hex-pitch) / 2) 0;
           }
         }
