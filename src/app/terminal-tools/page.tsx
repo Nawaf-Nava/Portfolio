@@ -5,6 +5,14 @@ import { motion } from "framer-motion";
 import {
   Activity,
   ArrowUpRight,
+  Binary,
+  ClipboardCheck,
+  FileSearch,
+  Globe,
+  LockKeyhole,
+  Radar,
+  ShieldPlus,
+  Siren,
   Bug,
   Eye,
   Network,
@@ -25,6 +33,14 @@ const toolIcons: Record<string, LucideIcon> = {
   trivy: ScanSearch,
   clamav: Bug,
   osquery: TerminalSquare,
+  nmap: Radar,
+  ghidra: Binary,
+  yara: FileSearch,
+  falco: Siren,
+  lynis: ClipboardCheck,
+  testssl: LockKeyhole,
+  nikto: Globe,
+  openvas: ShieldPlus,
 };
 
 const palettes = [
