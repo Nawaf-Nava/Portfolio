@@ -9,7 +9,7 @@ export default function TerminalToolsPage() {
     <main className="min-h-screen w-full overflow-hidden bg-[#070a10] px-0 pb-20 pt-24 sm:pt-28">
       <div
         aria-label="Terminal tools library"
-        className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-center gap-x-[-2.1rem] gap-y-[-3.1rem] px-2 sm:px-6"
+        className="mx-auto flex w-full max-w-[1600px] flex-wrap items-center justify-center gap-0 px-2 sm:px-6"
       >
         {terminalTools.map((tool, index) => (
           <motion.div
@@ -17,7 +17,7 @@ export default function TerminalToolsPage() {
             initial={{ opacity: 0, scale: 0.88 }}
             animate={{ opacity: 1, scale: 1, y: index % 2 === 0 ? 0 : 54 }}
             transition={{ duration: 0.42, delay: Math.min(index * 0.045, 0.5) }}
-            className="relative h-[220px] w-[190px] shrink-0 sm:h-[258px] sm:w-[224px]"
+            className="relative -mx-5 -my-7 h-[220px] w-[190px] shrink-0 sm:-mx-6 sm:-my-8 sm:h-[258px] sm:w-[224px]"
           >
             <Link
               href={"/terminal-tools/" + tool.slug}
