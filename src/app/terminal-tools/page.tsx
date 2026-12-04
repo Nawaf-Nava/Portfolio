@@ -80,7 +80,7 @@ export default function TerminalToolsPage() {
 
       <div
         aria-label="Terminal tools library"
-        className="honeycomb relative z-10 grid w-full grid-cols-[repeat(2,112.5px)] auto-rows-[129.9px] justify-start pb-[64.95px] pr-[37.5px] sm:grid-cols-[repeat(4,142.5px)] sm:auto-rows-[164.55px] sm:pb-[82.275px] sm:pr-[47.5px] min-[1100px]:grid-cols-[repeat(6,165px)] min-[1100px]:auto-rows-[190.5px] min-[1100px]:pb-[95.25px] min-[1100px]:pr-[55px] 2xl:grid-cols-[repeat(8,165px)]"
+        className="honeycomb relative z-10 grid w-full grid-flow-col grid-rows-[repeat(8,129.9px)] auto-cols-[112.5px] justify-start pb-[64.95px] sm:grid-rows-[repeat(4,164.55px)] sm:auto-cols-[142.5px] sm:pb-[82.275px] min-[1100px]:grid-rows-[repeat(3,190.5px)] min-[1100px]:auto-cols-[165px] min-[1100px]:pb-[95.25px] 2xl:grid-rows-[repeat(2,190.5px)]"
       >
         {terminalTools.map((tool, index) => {
           const tone = palettes[index % palettes.length];
@@ -181,25 +181,25 @@ export default function TerminalToolsPage() {
         .tool-hex:hover {
           filter: brightness(1.18) drop-shadow(0 0 16px rgba(0,217,255,.18));
         }
-        /* Regular flat-top hexagons: adjacent columns overlap by 25% and
-           alternate columns shift down by half a cell height. */
+        /* True flat-top honeycomb: column-major placement with 3/4-width
+           horizontal pitch and alternating half-height column offsets. */
         @media (max-width: 639px) {
-          .hex-cell:nth-child(2n) { translate: 0 64.95px; }
+          .hex-cell:nth-child(n + 9) { translate: 0 64.95px; }
         }
-        @media (min-width: 640px) and (max-width: 1023px) {
-          .hex-cell:nth-child(4n + 2),
-          .hex-cell:nth-child(4n + 4) { translate: 0 82.275px; }
+        @media (min-width: 640px) and (max-width: 1099px) {
+          .hex-cell:nth-child(n + 5):nth-child(-n + 8),
+          .hex-cell:nth-child(n + 13) { translate: 0 82.275px; }
         }
         @media (min-width: 1100px) and (max-width: 1535px) {
-          .hex-cell:nth-child(6n + 2),
-          .hex-cell:nth-child(6n + 4),
-          .hex-cell:nth-child(6n + 6) { translate: 0 95.25px; }
+          .hex-cell:nth-child(n + 4):nth-child(-n + 6),
+          .hex-cell:nth-child(n + 10):nth-child(-n + 12),
+          .hex-cell:nth-child(16) { translate: 0 95.25px; }
         }
         @media (min-width: 1536px) {
-          .hex-cell:nth-child(8n + 2),
-          .hex-cell:nth-child(8n + 4),
-          .hex-cell:nth-child(8n + 6),
-          .hex-cell:nth-child(8n + 8) { translate: 0 95.25px; }
+          .hex-cell:nth-child(n + 3):nth-child(-n + 4),
+          .hex-cell:nth-child(n + 7):nth-child(-n + 8),
+          .hex-cell:nth-child(n + 11):nth-child(-n + 12),
+          .hex-cell:nth-child(n + 15) { translate: 0 95.25px; }
         }
         @media (prefers-reduced-motion: reduce) {
           .tool-hex, .tool-hex * { transition-duration: .01ms !important; }
