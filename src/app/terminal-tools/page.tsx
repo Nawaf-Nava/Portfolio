@@ -185,24 +185,57 @@ export default function TerminalToolsPage() {
            Each row advances by 3/4 of the hex width; alternate rows shift
            by half that pitch so neighboring angled edges meet. */
         .honeycomb {
-          --hex-pitch: 112.5px;
+          --hex-pitch: 97.5px;
           grid-template-columns: repeat(3, var(--hex-pitch));
-          grid-auto-rows: 129.9px;
+          grid-auto-rows: 112.58px;
           align-content: start;
           justify-items: start;
+        }
+        .hex-cell {
+          width: 130px;
+          height: 112.58px;
+        }
+        @media (max-width: 374px) {
+          .honeycomb {
+            --hex-pitch: 112.5px;
+            grid-template-columns: repeat(2, var(--hex-pitch));
+            grid-auto-rows: 129.9px;
+          }
+          .hex-cell {
+            width: 150px;
+            height: 129.9px;
+          }
         }
         @media (min-width: 640px) {
           .honeycomb {
             --hex-pitch: 142.5px;
-            grid-template-columns: repeat(4, var(--hex-pitch));
+            grid-template-columns: repeat(3, var(--hex-pitch));
             grid-auto-rows: 164.55px;
+          }
+          .hex-cell {
+            width: 190px;
+            height: 164.55px;
+          }
+        }
+        @media (min-width: 689px) {
+          .honeycomb {
+            grid-template-columns: repeat(4, var(--hex-pitch));
           }
         }
         @media (min-width: 1100px) {
           .honeycomb {
             --hex-pitch: 165px;
-            grid-template-columns: repeat(6, var(--hex-pitch));
+            grid-template-columns: repeat(5, var(--hex-pitch));
             grid-auto-rows: 190.5px;
+          }
+          .hex-cell {
+            width: 220px;
+            height: 190.5px;
+          }
+        }
+        @media (min-width: 1128px) {
+          .honeycomb {
+            grid-template-columns: repeat(6, var(--hex-pitch));
           }
         }
         @media (min-width: 1536px) {
@@ -211,7 +244,13 @@ export default function TerminalToolsPage() {
           }
         }
         /* Offset complete alternate rows, not every cell after a column. */
-        @media (max-width: 639px) {
+        @media (max-width: 374px) {
+          .hex-cell:nth-child(4n + 3),
+          .hex-cell:nth-child(4n + 4) {
+            translate: calc(var(--hex-pitch) / 2) 0;
+          }
+        }
+        @media (min-width: 375px) and (max-width: 639px) {
           .hex-cell:nth-child(6n + 4),
           .hex-cell:nth-child(6n + 5),
           .hex-cell:nth-child(6n + 6) {
@@ -219,20 +258,18 @@ export default function TerminalToolsPage() {
           }
         }
         @media (min-width: 640px) and (max-width: 1099px) {
-          .hex-cell:nth-child(8n + 5),
-          .hex-cell:nth-child(8n + 6),
-          .hex-cell:nth-child(8n + 7),
-          .hex-cell:nth-child(8n + 8) {
+          .hex-cell:nth-child(6n + 4),
+          .hex-cell:nth-child(6n + 5),
+          .hex-cell:nth-child(6n + 6) {
             translate: calc(var(--hex-pitch) / 2) 0;
           }
         }
         @media (min-width: 1100px) and (max-width: 1535px) {
-          .hex-cell:nth-child(12n + 7),
-          .hex-cell:nth-child(12n + 8),
-          .hex-cell:nth-child(12n + 9),
-          .hex-cell:nth-child(12n + 10),
-          .hex-cell:nth-child(12n + 11),
-          .hex-cell:nth-child(12n + 12) {
+          .hex-cell:nth-child(10n + 6),
+          .hex-cell:nth-child(10n + 7),
+          .hex-cell:nth-child(10n + 8),
+          .hex-cell:nth-child(10n + 9),
+          .hex-cell:nth-child(10n + 10) {
             translate: calc(var(--hex-pitch) / 2) 0;
           }
         }
