@@ -6,6 +6,7 @@ export interface TerminalTool {
   shortDescription: string;
   category: ToolCategory;
   ownership: string;
+  coverImage?: string;
   sourceUrl?: string;
   repositoryUrl?: string;
   readme: string;
@@ -13,7 +14,7 @@ export interface TerminalTool {
 
 /**
  * Verified tool records live here.
- * Keep this list empty until each tool's name, category, source, and README
+ * Keep this list empty until each tool's name, category, source, cover, and README
  * have been confirmed. The detail route is ready to render records added here.
  */
 export const terminalTools: TerminalTool[] = [];
