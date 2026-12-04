@@ -17,8 +17,8 @@ export default function Home() {
       <Certifications />
       <Videos />
       <Instagram />
-      <Skills />
       <TerminalToolsEntry />
+      <Skills />
       <Projects />
       <Webinars />
       <Experience />
