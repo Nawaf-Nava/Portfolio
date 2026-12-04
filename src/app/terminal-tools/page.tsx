@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Activity,
+  ArrowUpRight,
   Bug,
   Eye,
   Network,
@@ -27,18 +28,43 @@ const toolIcons: Record<string, LucideIcon> = {
 };
 
 const palettes = [
-  { edge: "#00d9ff", glow: "rgba(0,217,255,.2)" },
-  { edge: "#ff3e68", glow: "rgba(255,62,104,.19)" },
-  { edge: "#9b83ff", glow: "rgba(155,131,255,.2)" },
-  { edge: "#35dca5", glow: "rgba(53,220,165,.18)" },
+  { edge: "#16dfff", glow: "rgba(22,223,255,.34)", soft: "rgba(22,223,255,.13)" },
+  { edge: "#ff416d", glow: "rgba(255,65,109,.32)", soft: "rgba(255,65,109,.12)" },
+  { edge: "#4aa8ff", glow: "rgba(74,168,255,.32)", soft: "rgba(74,168,255,.13)" },
+  { edge: "#ff3158", glow: "rgba(255,49,88,.3)", soft: "rgba(255,49,88,.12)" },
 ];
 
 export default function TerminalToolsPage() {
   return (
-    <main className="min-h-screen w-full overflow-hidden px-0 pb-24 pt-24 sm:pt-28">
+    <main className="relative min-h-screen w-full overflow-hidden px-0 pb-28 pt-24 sm:pt-28">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[620px] overflow-hidden">
+        <div className="library-ambient library-ambient-cyan absolute left-[8%] top-16 h-72 w-72 rounded-full" />
+        <div className="library-ambient library-ambient-red absolute right-[7%] top-28 h-80 w-80 rounded-full" />
+        <div className="library-grid absolute inset-0 opacity-40" />
+      </div>
+
+      <header className="relative z-10 mx-auto mb-10 w-full max-w-5xl px-5 text-center sm:mb-14">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] px-4 py-2 font-hack text-[9px] tracking-[0.24em] text-cyan-100/80 shadow-[0_0_24px_rgba(0,217,255,.08)] sm:text-[10px]">
+          <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(0,217,255,.95)]" />
+          NAVA // SECURITY TOOLKIT
+        </div>
+        <h1 className="font-display text-3xl font-black tracking-[0.08em] text-white drop-shadow-[0_0_22px_rgba(0,217,255,.18)] sm:text-5xl">
+          TOOLS <span className="library-title-accent">LIBRARY</span>
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-xs leading-6 text-slate-300/75 sm:text-sm">
+          A curated collection of terminal and cybersecurity tools.
+          Explore each tool to discover its capabilities and resources.
+        </p>
+        <div className="mx-auto mt-6 flex w-fit items-center gap-3 rounded-full border border-white/10 bg-[#080e17]/70 px-4 py-2 shadow-[0_8px_32px_rgba(0,0,0,.25)] backdrop-blur-md">
+          <span className="font-hack text-[10px] tracking-[0.16em] text-slate-400">AVAILABLE TOOLS</span>
+          <span className="h-4 w-px bg-white/15" />
+          <span className="font-display text-sm font-bold text-cyan-200">{String(terminalTools.length).padStart(2, "0")}</span>
+        </div>
+      </header>
+
       <div
         aria-label="Terminal tools library"
-        className="honeycomb mx-auto grid w-fit grid-cols-[repeat(2,112.5px)] auto-rows-[129.9px] pr-[56.25px] sm:grid-cols-[repeat(3,142.5px)] sm:auto-rows-[164.55px] sm:pr-[71.25px] lg:grid-cols-[repeat(4,165px)] lg:auto-rows-[190.5px] lg:pr-[82.5px]"
+        className="honeycomb relative z-10 mx-auto grid w-fit grid-cols-[repeat(2,112.5px)] auto-rows-[129.9px] pr-[56.25px] sm:grid-cols-[repeat(3,142.5px)] sm:auto-rows-[164.55px] sm:pr-[71.25px] lg:grid-cols-[repeat(4,165px)] lg:auto-rows-[190.5px] lg:pr-[82.5px]"
       >
         {terminalTools.map((tool, index) => {
           const tone = palettes[index % palettes.length];
@@ -47,18 +73,19 @@ export default function TerminalToolsPage() {
           return (
             <motion.div
               key={tool.slug}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.38, delay: index * 0.045, ease: "easeOut" }}
+              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.48, delay: index * 0.055, ease: "easeOut" }}
               className="hex-cell relative h-[173.2px] w-[150px] sm:h-[219.4px] sm:w-[190px] lg:h-[254px] lg:w-[220px]"
             >
               <Link
                 href={"/terminal-tools/" + tool.slug}
                 aria-label={"Open " + tool.name + " details"}
-                className="tool-hex group absolute inset-0 isolate flex flex-col items-center justify-center overflow-hidden px-7 pb-4 pt-5 text-center outline-none transition duration-300 hover:brightness-125 focus-visible:ring-2 focus-visible:ring-cyan-300"
+                className="tool-hex group absolute inset-0 isolate flex flex-col items-center justify-center overflow-hidden px-7 pb-4 pt-5 text-center outline-none transition duration-500 hover:brightness-125 focus-visible:ring-2 focus-visible:ring-cyan-300"
                 style={{
                   clipPath: "polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0 50%)",
-                  background: "linear-gradient(145deg, " + tone.edge + " 0%, rgba(255,255,255,.13) 18%, rgba(255,255,255,.025) 58%, rgba(5,10,18,.9) 100%)",
+                  background: "linear-gradient(145deg, " + tone.edge + " 0%, rgba(255,255,255,.2) 13%, rgba(255,255,255,.035) 48%, rgba(5,10,18,.96) 100%)",
+                  filter: "drop-shadow(0 0 9px " + tone.soft + ")",
                 }}
               >
                 <span
@@ -66,43 +93,78 @@ export default function TerminalToolsPage() {
                   className="pointer-events-none absolute inset-[1.5px] -z-10"
                   style={{
                     clipPath: "polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0 50%)",
-                    background: "radial-gradient(circle at 50% 25%, " + tone.glow + ", transparent 52%), linear-gradient(155deg, #172434, #0a111b 82%)",
+                    background: "radial-gradient(circle at 50% 24%, " + tone.soft + ", transparent 48%), linear-gradient(155deg, #17283a 0%, #0c1725 48%, #080d16 100%)",
                   }}
                 />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-[15%] h-24 w-24 -translate-x-1/2 rounded-full blur-2xl transition duration-500 group-hover:scale-125"
-                  style={{ background: tone.glow }}
+                  className="pointer-events-none absolute -top-4 left-1/2 h-32 w-32 -translate-x-1/2 rounded-full blur-3xl transition duration-700 group-hover:scale-150 group-hover:opacity-100"
+                  style={{ background: tone.glow, opacity: 0.55 }}
                 />
                 <span
-                  className="relative mb-3 flex h-[58px] w-[58px] items-center justify-center rounded-2xl border border-white/15 bg-[#080e17]/80 shadow-[0_8px_28px_rgba(0,0,0,.38)] sm:h-[66px] sm:w-[66px]"
-                  style={{ color: tone.edge, boxShadow: "0 8px 28px rgba(0,0,0,.38), 0 0 22px " + tone.glow }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-[24%] top-[18%] h-px opacity-40"
+                  style={{ background: "linear-gradient(90deg, transparent, " + tone.edge + ", transparent)", boxShadow: "0 0 14px " + tone.glow }}
+                />
+                <span
+                  className="relative mb-3 flex h-[62px] w-[62px] items-center justify-center text-white transition duration-500 group-hover:-translate-y-1 group-hover:scale-110 sm:h-[72px] sm:w-[72px]"
+                  style={{ color: tone.edge, filter: "drop-shadow(0 0 10px " + tone.glow + ") drop-shadow(0 0 24px " + tone.soft + ")" }}
                 >
-                  <ToolIcon aria-hidden="true" size={34} strokeWidth={1.8} />
+                  <ToolIcon aria-hidden="true" size={42} strokeWidth={1.65} />
                   <span
                     aria-hidden="true"
-                    className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border border-[#0b121d]"
-                    style={{ background: tone.edge, boxShadow: "0 0 10px " + tone.glow }}
+                    className="absolute right-0 top-1 h-2 w-2 rounded-full border border-[#0b121d]"
+                    style={{ background: tone.edge, boxShadow: "0 0 12px " + tone.glow }}
                   />
                 </span>
-                <span className="relative font-display text-[17px] font-extrabold tracking-wide text-white drop-shadow sm:text-lg">
+                <span className="relative font-display text-[16px] font-extrabold tracking-wide text-white drop-shadow sm:text-lg">
                   {tool.name}
                 </span>
-                <span className="relative mt-2 line-clamp-2 max-w-[138px] text-[10px] leading-[1.5] text-slate-300/90 sm:text-[11px]">
+                <span className="relative mt-2 line-clamp-2 max-w-[142px] text-[10px] leading-[1.55] text-slate-200/75 sm:text-[11px]">
                   {tool.shortDescription}
                 </span>
                 <span
-                  className="relative mt-3 h-[2px] w-9 rounded-full transition-all duration-300 group-hover:w-14"
-                  style={{ background: tone.edge, boxShadow: "0 0 12px " + tone.glow }}
-                />
+                  className="relative mt-3 flex h-6 w-6 items-center justify-center rounded-full border transition-all duration-300 group-hover:scale-110"
+                  style={{ borderColor: tone.edge + "66", color: tone.edge, background: tone.soft, boxShadow: "0 0 15px " + tone.soft }}
+                >
+                  <ArrowUpRight aria-hidden="true" size={13} />
+                </span>
               </Link>
             </motion.div>
           );
         })}
       </div>
+
       <style jsx>{`
-        /* Each row advances by 75% of a hexagon's width and height.
-           Alternate rows move by half that horizontal pitch: a true honeycomb. */
+        .library-ambient {
+          pointer-events: none;
+          filter: blur(85px);
+          opacity: .22;
+        }
+        .library-ambient-cyan {
+          background: radial-gradient(circle, rgba(0,217,255,.42), transparent 68%);
+        }
+        .library-ambient-red {
+          background: radial-gradient(circle, rgba(255,0,60,.32), transparent 68%);
+        }
+        .library-grid {
+          background-image:
+            linear-gradient(rgba(0,217,255,.035) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0,217,255,.035) 1px, transparent 1px);
+          background-size: 52px 52px;
+          mask-image: linear-gradient(to bottom, black, transparent 90%);
+        }
+        .library-title-accent {
+          color: #8ceeff;
+          text-shadow: 0 0 10px rgba(0,217,255,.55), 0 0 28px rgba(0,217,255,.22);
+        }
+        .tool-hex {
+          transform: translateZ(0);
+          will-change: filter;
+        }
+        .tool-hex:hover {
+          filter: brightness(1.18) drop-shadow(0 0 16px rgba(0,217,255,.18));
+        }
         @media (max-width: 639px) {
           .hex-cell:nth-child(4n + 3),
           .hex-cell:nth-child(4n + 4) { transform: translateX(56.25px); }
@@ -114,6 +176,9 @@ export default function TerminalToolsPage() {
         }
         @media (min-width: 1024px) {
           .hex-cell:nth-child(n + 5) { transform: translateX(82.5px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .tool-hex, .tool-hex * { transition-duration: .01ms !important; }
         }
       `}</style>
     </main>
