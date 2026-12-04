@@ -92,7 +92,7 @@ export default function TerminalToolsPage() {
               initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.48, delay: index * 0.055, ease: "easeOut" }}
-              className="hex-cell relative h-[129.9px] w-[150px] sm:h-[164.55px] sm:w-[190px] lg:h-[190.5px] lg:w-[220px]"
+              className="hex-cell relative"
             >
               <Link
                 href={"/terminal-tools/" + tool.slug}
@@ -185,36 +185,36 @@ export default function TerminalToolsPage() {
            Each row advances by 3/4 of the hex width; alternate rows shift
            by half that pitch so neighboring angled edges meet. */
         .honeycomb {
+          --hex-width: 130px;
+          --hex-height: 112.58px;
           --hex-pitch: 97.5px;
           grid-template-columns: repeat(3, var(--hex-pitch));
-          grid-auto-rows: 112.58px;
+          grid-auto-rows: var(--hex-height);
           align-content: start;
           justify-items: start;
+          position: relative;
+          left: calc(var(--hex-pitch) / -4);
         }
         .hex-cell {
-          width: 130px;
-          height: 112.58px;
+          width: var(--hex-width) !important;
+          height: var(--hex-height) !important;
+          min-width: 0;
+          min-height: 0;
         }
         @media (max-width: 374px) {
           .honeycomb {
+            --hex-width: 150px;
+            --hex-height: 129.9px;
             --hex-pitch: 112.5px;
             grid-template-columns: repeat(2, var(--hex-pitch));
-            grid-auto-rows: 129.9px;
-          }
-          .hex-cell {
-            width: 150px;
-            height: 129.9px;
           }
         }
         @media (min-width: 640px) {
           .honeycomb {
+            --hex-width: 190px;
+            --hex-height: 164.55px;
             --hex-pitch: 142.5px;
             grid-template-columns: repeat(3, var(--hex-pitch));
-            grid-auto-rows: 164.55px;
-          }
-          .hex-cell {
-            width: 190px;
-            height: 164.55px;
           }
         }
         @media (min-width: 689px) {
@@ -224,13 +224,10 @@ export default function TerminalToolsPage() {
         }
         @media (min-width: 1100px) {
           .honeycomb {
+            --hex-width: 220px;
+            --hex-height: 190.5px;
             --hex-pitch: 165px;
             grid-template-columns: repeat(5, var(--hex-pitch));
-            grid-auto-rows: 190.5px;
-          }
-          .hex-cell {
-            width: 220px;
-            height: 190.5px;
           }
         }
         @media (min-width: 1128px) {
