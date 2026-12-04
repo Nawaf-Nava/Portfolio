@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Search, Terminal, ShieldCheck } from "lucide-react";
-import { terminalTools } from "@/data/terminal-tools";
+import { terminalTools } from "../../data/terminal-tools";
 
 const CATEGORY_LABELS = {
   "my-tools": "MY TOOLS",
