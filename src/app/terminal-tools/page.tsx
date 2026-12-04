@@ -26,9 +26,9 @@ export default function TerminalToolsPage() {
             <motion.div
               key={tool.slug}
               initial={{ opacity: 0, y: 24, scale: 0.92 }}
-              animate={{ opacity: 1, y: index % 2 ? 42 : 0, scale: 1 }}
+              animate={{ opacity: 1, y: index % 2 ? 94 : 0, scale: 1 }}
               transition={{ duration: 0.5, delay: index * 0.055, ease: "easeOut" }}
-              className="relative -mb-10 h-[230px] w-[190px] sm:-mb-12 sm:h-[260px] sm:w-[216px] lg:h-[278px] lg:w-[232px]"
+              className="relative -mx-2 -mb-10 h-[230px] w-[190px] sm:-mx-4 sm:-mb-12 sm:h-[260px] sm:w-[216px] lg:h-[278px] lg:w-[232px]"
               style={{ zIndex: 10 + (index % 4) }}
             >
               <Link
