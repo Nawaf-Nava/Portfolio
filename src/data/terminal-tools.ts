@@ -112,7 +112,7 @@ export const terminalTools: TerminalTool[] = [
     repositoryUrl: "https://github.com/nmap/nmap",
     sourceUrl: "https://nmap.org/",
     logoUrl: "https://www.google.com/s2/favicons?domain=nmap.org&sz=128",
-    readme: "# Nmap\\n\\nNetwork discovery and security auditing utility.\\n\\n## الاستخدامات\\n\\n- Network inventory and service visibility for authorized administration.\\n\\n## روابط المشروع\\n\\n- المستودع: https://github.com/nmap/nmap\\n- الموقع الرسمي: https://nmap.org/\\n\\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
+    readme: "# Nmap\n\nNetwork discovery and security auditing utility.\n\n## الاستخدامات\n\n- Network inventory and service visibility for authorized administration.\n\n## روابط المشروع\n\n- المستودع: https://github.com/nmap/nmap\n- الموقع الرسمي: https://nmap.org/\n\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
   },
   {
     slug: "ghidra",
@@ -123,7 +123,7 @@ export const terminalTools: TerminalTool[] = [
     repositoryUrl: "https://github.com/NationalSecurityAgency/ghidra",
     sourceUrl: "https://ghidra-sre.org/",
     logoUrl: "https://www.google.com/s2/favicons?domain=ghidra-sre.org&sz=128",
-    readme: "# Ghidra\\n\\nSoftware reverse-engineering framework.\\n\\n## الاستخدامات\\n\\n- Studying compiled software and supporting authorized software audits.\\n\\n## روابط المشروع\\n\\n- المستودع: https://github.com/NationalSecurityAgency/ghidra\\n- الموقع الرسمي: https://ghidra-sre.org/\\n\\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
+    readme: "# Ghidra\n\nSoftware reverse-engineering framework.\n\n## الاستخدامات\n\n- Studying compiled software and supporting authorized software audits.\n\n## روابط المشروع\n\n- المستودع: https://github.com/NationalSecurityAgency/ghidra\n- الموقع الرسمي: https://ghidra-sre.org/\n\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
   },
   {
     slug: "yara",
@@ -134,7 +134,7 @@ export const terminalTools: TerminalTool[] = [
     repositoryUrl: "https://github.com/VirusTotal/yara",
     sourceUrl: "https://virustotal.github.io/yara/",
     logoUrl: "https://www.google.com/s2/favicons?domain=virustotal.github.io&sz=128",
-    readme: "# YARA\\n\\nPattern-matching tool for classifying files and samples.\\n\\n## الاستخدامات\\n\\n- Classifying files and organizing indicators in defensive research.\\n\\n## روابط المشروع\\n\\n- المستودع: https://github.com/VirusTotal/yara\\n- الموقع الرسمي: https://virustotal.github.io/yara/\\n\\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
+    readme: "# YARA\n\nPattern-matching tool for classifying files and samples.\n\n## الاستخدامات\n\n- Classifying files and organizing indicators in defensive research.\n\n## روابط المشروع\n\n- المستودع: https://github.com/VirusTotal/yara\n- الموقع الرسمي: https://virustotal.github.io/yara/\n\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
   },
   {
     slug: "falco",
@@ -145,7 +145,7 @@ export const terminalTools: TerminalTool[] = [
     repositoryUrl: "https://github.com/falcosecurity/falco",
     sourceUrl: "https://falco.org/",
     logoUrl: "https://www.google.com/s2/favicons?domain=falco.org&sz=128",
-    readme: "# Falco\\n\\nRuntime threat detection for cloud-native systems.\\n\\n## الاستخدامات\\n\\n- Runtime visibility and alerting for hosts and containers.\\n\\n## روابط المشروع\\n\\n- المستودع: https://github.com/falcosecurity/falco\\n- الموقع الرسمي: https://falco.org/\\n\\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
+    readme: "# Falco\n\nRuntime threat detection for cloud-native systems.\n\n## الاستخدامات\n\n- Runtime visibility and alerting for hosts and containers.\n\n## روابط المشروع\n\n- المستودع: https://github.com/falcosecurity/falco\n- الموقع الرسمي: https://falco.org/\n\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
   },
   {
     slug: "lynis",
@@ -156,7 +156,7 @@ export const terminalTools: TerminalTool[] = [
     repositoryUrl: "https://github.com/CISOfy/lynis",
     sourceUrl: "https://cisofy.com/lynis/",
     logoUrl: "https://www.google.com/s2/favicons?domain=cisofy.com&sz=128",
-    readme: "# Lynis\\n\\nSecurity auditing and hardening assessment for Unix systems.\\n\\n## الاستخدامات\\n\\n- Reviewing system configuration and identifying hardening opportunities.\\n\\n## روابط المشروع\\n\\n- المستودع: https://github.com/CISOfy/lynis\\n- الموقع الرسمي: https://cisofy.com/lynis/\\n\\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
+    readme: "# Lynis\n\nSecurity auditing and hardening assessment for Unix systems.\n\n## الاستخدامات\n\n- Reviewing system configuration and identifying hardening opportunities.\n\n## روابط المشروع\n\n- المستودع: https://github.com/CISOfy/lynis\n- الموقع الرسمي: https://cisofy.com/lynis/\n\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
   },
   {
     slug: "testssl",
@@ -167,7 +167,7 @@ export const terminalTools: TerminalTool[] = [
     repositoryUrl: "https://github.com/testssl/testssl.sh",
     sourceUrl: "https://testssl.sh/",
     logoUrl: "https://www.google.com/s2/favicons?domain=testssl.sh&sz=128",
-    readme: "# testssl.sh\\n\\nChecks TLS and SSL configuration on authorized services.\\n\\n## الاستخدامات\\n\\n- Reviewing HTTPS configuration and documenting TLS hardening.\\n\\n## روابط المشروع\\n\\n- المستودع: https://github.com/testssl/testssl.sh\\n- الموقع الرسمي: https://testssl.sh/\\n\\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
+    readme: "# testssl.sh\n\nChecks TLS and SSL configuration on authorized services.\n\n## الاستخدامات\n\n- Reviewing HTTPS configuration and documenting TLS hardening.\n\n## روابط المشروع\n\n- المستودع: https://github.com/testssl/testssl.sh\n- الموقع الرسمي: https://testssl.sh/\n\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
   },
   {
     slug: "nikto",
@@ -178,7 +178,7 @@ export const terminalTools: TerminalTool[] = [
     repositoryUrl: "https://github.com/sullo/nikto",
     sourceUrl: "https://cirt.net/Nikto2",
     logoUrl: "https://www.google.com/s2/favicons?domain=cirt.net&sz=128",
-    readme: "# Nikto\\n\\nWeb server assessment scanner for authorized testing.\\n\\n## الاستخدامات\\n\\n- Reviewing web server configuration in authorized assessments.\\n\\n## روابط المشروع\\n\\n- المستودع: https://github.com/sullo/nikto\\n- الموقع الرسمي: https://cirt.net/Nikto2\\n\\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
+    readme: "# Nikto\n\nWeb server assessment scanner for authorized testing.\n\n## الاستخدامات\n\n- Reviewing web server configuration in authorized assessments.\n\n## روابط المشروع\n\n- المستودع: https://github.com/sullo/nikto\n- الموقع الرسمي: https://cirt.net/Nikto2\n\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
   },
   {
     slug: "openvas",
@@ -189,7 +189,7 @@ export const terminalTools: TerminalTool[] = [
     repositoryUrl: "https://github.com/greenbone",
     sourceUrl: "https://www.greenbone.net/en/community-edition/",
     logoUrl: "https://www.google.com/s2/favicons?domain=greenbone.net&sz=128",
-    readme: "# Greenbone\\n\\nOpen vulnerability management and assessment platform.\\n\\n## الاستخدامات\\n\\n- Tracking, prioritizing, and planning remediation of vulnerabilities.\\n\\n## روابط المشروع\\n\\n- المستودع: https://github.com/greenbone\\n- الموقع الرسمي: https://www.greenbone.net/en/community-edition/\\n\\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
+    readme: "# Greenbone\n\nOpen vulnerability management and assessment platform.\n\n## الاستخدامات\n\n- Tracking, prioritizing, and planning remediation of vulnerabilities.\n\n## روابط المشروع\n\n- المستودع: https://github.com/greenbone\n- الموقع الرسمي: https://www.greenbone.net/en/community-edition/\n\nهذا مشروع مستقل أُضيف كمرجع للمكتبة ولا يُنسب تطويره إلى نواف."
   }
 ];
 
