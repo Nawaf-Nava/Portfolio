@@ -19,7 +19,7 @@ function getMark(name: string) {
 export default function TerminalToolsPage() {
   return (
     <main className="min-h-screen w-full overflow-hidden px-0 pb-24 pt-24 sm:pt-28">
-      <div aria-label="Terminal tools library" className="mx-auto grid w-full max-w-[1180px] grid-cols-2 justify-items-center gap-x-0 gap-y-[-48px] px-1 sm:grid-cols-3 sm:px-5 lg:grid-cols-4">
+      <div aria-label="Terminal tools library" className="mx-auto grid w-full max-w-[1180px] grid-cols-[repeat(2,170px)] justify-center justify-items-center gap-x-0 gap-y-0 px-0 sm:grid-cols-[repeat(3,200px)] sm:px-0 lg:grid-cols-[repeat(4,220px)]">
         {terminalTools.map((tool, index) => {
           const tone = palettes[index % palettes.length];
           return (
