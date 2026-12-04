@@ -80,7 +80,7 @@ export default function TerminalToolsPage() {
 
       <div
         aria-label="Terminal tools library"
-        className="honeycomb relative z-10 grid w-full grid-flow-col grid-rows-[repeat(8,129.9px)] auto-cols-[112.5px] justify-start pb-[64.95px] sm:grid-rows-[repeat(4,164.55px)] sm:auto-cols-[142.5px] sm:pb-[82.275px] min-[1100px]:grid-rows-[repeat(3,190.5px)] min-[1100px]:auto-cols-[165px] min-[1100px]:pb-[95.25px] 2xl:grid-rows-[repeat(2,190.5px)]"
+        className="honeycomb relative z-10 grid w-full justify-center pb-28"
       >
         {terminalTools.map((tool, index) => {
           const tone = palettes[index % palettes.length];
@@ -181,25 +181,70 @@ export default function TerminalToolsPage() {
         .tool-hex:hover {
           filter: brightness(1.18) drop-shadow(0 0 16px rgba(0,217,255,.18));
         }
-        /* True flat-top honeycomb: column-major placement with 3/4-width
-           horizontal pitch and alternating half-height column offsets. */
-        @media (max-width: 639px) {
-          .hex-cell:nth-child(n + 9) { translate: 0 64.95px; }
+        /* Flat-top hexagons packed as a real staggered-row tessellation.
+           Each row advances by 3/4 of the hex width; alternate rows shift
+           by half that pitch so neighboring angled edges meet. */
+        .honeycomb {
+          --hex-pitch: 112.5px;
+          grid-template-columns: repeat(3, var(--hex-pitch));
+          grid-auto-rows: 129.9px;
+          align-content: start;
+          justify-items: start;
         }
-        @media (min-width: 640px) and (max-width: 1099px) {
-          .hex-cell:nth-child(n + 5):nth-child(-n + 8),
-          .hex-cell:nth-child(n + 13) { translate: 0 82.275px; }
+        @media (min-width: 640px) {
+          .honeycomb {
+            --hex-pitch: 142.5px;
+            grid-template-columns: repeat(4, var(--hex-pitch));
+            grid-auto-rows: 164.55px;
+          }
         }
-        @media (min-width: 1100px) and (max-width: 1535px) {
-          .hex-cell:nth-child(n + 4):nth-child(-n + 6),
-          .hex-cell:nth-child(n + 10):nth-child(-n + 12),
-          .hex-cell:nth-child(16) { translate: 0 95.25px; }
+        @media (min-width: 1100px) {
+          .honeycomb {
+            --hex-pitch: 165px;
+            grid-template-columns: repeat(6, var(--hex-pitch));
+            grid-auto-rows: 190.5px;
+          }
         }
         @media (min-width: 1536px) {
-          .hex-cell:nth-child(n + 3):nth-child(-n + 4),
-          .hex-cell:nth-child(n + 7):nth-child(-n + 8),
-          .hex-cell:nth-child(n + 11):nth-child(-n + 12),
-          .hex-cell:nth-child(n + 15) { translate: 0 95.25px; }
+          .honeycomb {
+            grid-template-columns: repeat(8, var(--hex-pitch));
+          }
+        }
+        /* Offset complete alternate rows, not every cell after a column. */
+        .hex-cell:nth-child(6n + 4),
+        .hex-cell:nth-child(6n + 5),
+        .hex-cell:nth-child(6n + 6) {
+          translate: calc(var(--hex-pitch) / 2) 0;
+        }
+        @media (min-width: 640px) {
+          .hex-cell:nth-child(8n + 5),
+          .hex-cell:nth-child(8n + 6),
+          .hex-cell:nth-child(8n + 7),
+          .hex-cell:nth-child(8n + 8) {
+            translate: calc(var(--hex-pitch) / 2) 0;
+          }
+        }
+        @media (min-width: 1100px) {
+          .hex-cell:nth-child(12n + 7),
+          .hex-cell:nth-child(12n + 8),
+          .hex-cell:nth-child(12n + 9),
+          .hex-cell:nth-child(12n + 10),
+          .hex-cell:nth-child(12n + 11),
+          .hex-cell:nth-child(12n + 12) {
+            translate: calc(var(--hex-pitch) / 2) 0;
+          }
+        }
+        @media (min-width: 1536px) {
+          .hex-cell:nth-child(16n + 9),
+          .hex-cell:nth-child(16n + 10),
+          .hex-cell:nth-child(16n + 11),
+          .hex-cell:nth-child(16n + 12),
+          .hex-cell:nth-child(16n + 13),
+          .hex-cell:nth-child(16n + 14),
+          .hex-cell:nth-child(16n + 15),
+          .hex-cell:nth-child(16n + 16) {
+            translate: calc(var(--hex-pitch) / 2) 0;
+          }
         }
         @media (prefers-reduced-motion: reduce) {
           .tool-hex, .tool-hex * { transition-duration: .01ms !important; }
